@@ -164,6 +164,103 @@
       ]
     },
     {
+      "id": "editorial-explainer",
+      "version": "0.1.0",
+      "title": "Editorial Explainer",
+      "summary": "Narration-driven editorial motion: spatial-board maps, step pipelines, data-comparison cards and whiteboard sketches for 9:16 and 16:9 explainers.",
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/editorial-explainer-0.1.0.zip",
+      "sha256": "24d493043e0c8a8df91d3df58b825672e4743a7faf52f950b423171d93ad7c5f",
+      "size_bytes": 20258,
+      "license": "MIT",
+      "recipes": [
+        {
+          "id": "editorial-data-card",
+          "pack": "editorial-explainer",
+          "version": "0.1.0",
+          "title": "Editorial Data Card",
+          "summary": "Clean Vox/Kurzgesagt-style Remotion comparison and animated data card driven by useCurrentFrame() across 9:16 and 16:9.",
+          "contract": "remotion",
+          "tags": [
+            "editorial",
+            "data",
+            "comparison",
+            "vox",
+            "remotion"
+          ],
+          "shapes": [
+            "9:16",
+            "16:9"
+          ],
+          "default_fps": 30,
+          "license": "MIT"
+        },
+        {
+          "id": "spatial-board-map",
+          "pack": "editorial-explainer",
+          "version": "0.1.0",
+          "title": "Spatial Board Map",
+          "summary": "Warm cream paper board with seeded hand-inked architecture blocks, camera pan/zoom, doc-card to pin morph, proximity rings, rubber-stamp slam, and cues.json sync.",
+          "contract": "canvas-frame",
+          "tags": [
+            "editorial",
+            "explainer",
+            "rough",
+            "spatial-board",
+            "rag",
+            "cues"
+          ],
+          "shapes": [
+            "9:16",
+            "16:9"
+          ],
+          "default_fps": 30,
+          "license": "MIT"
+        },
+        {
+          "id": "step-pipeline-deck",
+          "pack": "editorial-explainer",
+          "version": "0.1.0",
+          "title": "Step Pipeline Deck",
+          "summary": "Numbered dashed slots revealed as beat-synced illustrated step cards (Read -> Label -> Chunk -> Index) with gliding document icon and progress breadcrumb.",
+          "contract": "canvas-frame",
+          "tags": [
+            "editorial",
+            "pipeline",
+            "steps",
+            "explainer",
+            "cues"
+          ],
+          "shapes": [
+            "9:16",
+            "16:9"
+          ],
+          "default_fps": 30,
+          "license": "MIT"
+        },
+        {
+          "id": "whiteboard-sketch",
+          "pack": "editorial-explainer",
+          "version": "0.1.0",
+          "title": "Whiteboard Sketch",
+          "summary": "Progressive stroke-drawn whiteboard diagram with anchored leader callouts synced to narration cues across 9:16 and 16:9.",
+          "contract": "canvas-frame",
+          "tags": [
+            "editorial",
+            "whiteboard",
+            "diagram",
+            "sketch",
+            "cues"
+          ],
+          "shapes": [
+            "9:16",
+            "16:9"
+          ],
+          "default_fps": 30,
+          "license": "MIT"
+        }
+      ]
+    },
+    {
       "id": "launch-kinetic",
       "version": "0.1.0",
       "title": "Launch Kinetic",
