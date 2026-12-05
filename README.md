@@ -12,16 +12,71 @@ Every recipe installed via `facet recipes install <pack>` runs offline on `facet
 - **`hyperframes`** — HTML + locally installed GSAP timelines
 - **`canvas-frame`** — pure JS/TS `renderFrame(ctx, state)` rendered via stopped-clock Chromium CDP capture (`kayiik/facet#33`)
 
-## Planned Starter Packs
+## Starter Packs
 
-| Pack | Tracking Issue | Focus |
-| --- | --- | --- |
-| `editorial-explainer` | [`kayiik/facet#35`](https://github.com/kayiik/facet/issues/35) / [`#10`](https://github.com/kayiik/facet/issues/10) | `Rough.js` spatial-board maps, step-pipeline decks, Vox/whiteboard grammars |
-| `launch-kinetic` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | SaaS launch reels, kinetic typography, webpage showcase, anime UI punch |
-| `vfx-and-foley` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | Procedural WAV foley, curated seeded `pixelfx`, seekable `Lottie` micro-icons |
-| `art-motion` | [`kayiik/facet#37`](https://github.com/kayiik/facet/issues/37) | Ink-on-paper walkers, watercolour timelapses, risograph/woodcut, cut-paper |
-| `diorama-3d` | [`kayiik/facet#37`](https://github.com/kayiik/facet/issues/37) | Pop-up papercraft worlds, `Zdog` pseudo-3D diagrams, opt-in `Three.js`/R3F |
+| Pack | Tracking Issue | Focus | Status |
+| --- | --- | --- | --- |
+| `editorial-explainer` | [`kayiik/facet#35`](https://github.com/kayiik/facet/issues/35) / [`#10`](https://github.com/kayiik/facet/issues/10) | `Rough.js` spatial-board maps, step-pipeline decks, Vox/whiteboard grammars | planned |
+| `launch-kinetic` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | SaaS launch reels, kinetic typography, webpage showcase, anime UI punch | in progress |
+| `vfx-and-foley` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | Procedural WAV foley, curated seeded `pixelfx`, seekable `Lottie` micro-icons | in progress |
+| `art-motion` | [`kayiik/facet#37`](https://github.com/kayiik/facet/issues/37) | Ink-on-paper walkers, watercolour timelapses, risograph/woodcut, cut-paper | **shipped 0.1.0** |
+| `diorama-3d` | [`kayiik/facet#37`](https://github.com/kayiik/facet/issues/37) | Pop-up papercraft worlds, `Zdog` pseudo-3D diagrams, opt-in `Three.js`/R3F | **shipped 0.1.0** |
+
+### `art-motion` 0.1.0 — illustrated art styles (`canvas-frame`, 1920×1080, 24 fps)
+
+- `ink-walker-scene` (6 s) — SVG-style ink-on-paper figure walking a horizon, day/night lighting cycle. Props: `palette` (day-night/day/night), `speed`.
+- `watercolour-timelapse` (8 s) — deterministic mark-by-mark drawing reveal (260 seeded marks). Props: `palette` (meadow/dusk/mono).
+- `risograph-woodcut-poster` (5 s) — overprint halftone/woodcut editorial motion, three inks. Props: `inks` (teal-red/blue-orange).
+- `cut-paper-collage` (6 s) — layered torn-paper motion held on twos, bird flies across. Props: `palette` (sunset/meadow).
+
+### `diorama-3d` 0.1.0 — 3D / pseudo-3D worlds (`canvas-frame`, 1920×1080, 24 fps)
+
+- `popup-papercraft-world` (6 s) — hinged cardstock diorama that unfolds: flaps swing open, house and trees pop up, tilt-shift macro lens.
+- `zdog-pseudo3d-diagram` (6 s) — lightweight zero-WebGL pseudo-3D explainer props (Zdog v1.1.3, MIT, vendored).
+- `threejs-flythrough` (8 s) — opt-in Three.js r180 camera flythrough over a seeded low-poly valley (Three.js r180, MIT, vendored). Three.js is **not** in the default `facet` install; it ships inside this pack only.
 
 ## Marketplace Registry
 
-Packs will be indexed in a SHA-256-verified `index.json` consumed by `facet recipes search / info / install / verify / remove` ([`kayiik/facet#34`](https://github.com/kayiik/facet/issues/34)). All ported recipes must originate from compatible permissive licenses (`MIT` / `Apache-2.0`) with full attribution and zero demo-only mascots or proprietary fonts.
+Packs are indexed in a SHA-256-verified `index.json` consumed by `facet recipes search / info / install / verify / remove` ([`kayiik/facet#34`](https://github.com/kayiik/facet/issues/34)). All ported recipes must originate from compatible permissive licenses (`MIT` / `Apache-2.0`) with full attribution and zero demo-only mascots or proprietary fonts.
+
+The default registry URL is `https://raw.githubusercontent.com/kayiik/facet-recipes/main/index.json`.
+
+## Layout
+
+```
+packs/<pack>/<recipe>/recipe.json   # manifest (schema_version 1, contract, entry, license)
+packs/<pack>/<recipe>/recipe.mjs    # canvas-frame entry: exports meta + renderFrame
+packs/<pack>/pack.json              # pack manifest
+packs/<pack>/README.md              # pack docs
+scripts/validate-packs.py           # schema + hygiene checks (mirrors facet internal/recipes)
+scripts/build-index.py              # builds dist/<pack>-<version>.zip + index.json
+dist/<pack>-<version>.zip           # deterministic archives (fixed timestamps), pinned by index.json
+index.json                          # GENERATED — never hand-edit; re-run scripts/build-index.py
+THIRD_PARTY_NOTICES.md              # attribution + provenance for every vendored library
+```
+
+## Building and verifying
+
+```bash
+python3 scripts/validate-packs.py packs            # 7 recipes, 0 failures
+python3 scripts/build-index.py                     # rebuilds dist/ + index.json
+python3 scripts/validate-packs.py --index index.json
+```
+
+Render a recipe with the facet canvas-frame runner (from a `kayiik/facet` checkout at a commit that includes `scripts/canvas-runner.mjs`):
+
+```bash
+node scripts/canvas-runner.mjs --recipe-dir packs/art-motion/ink-walker-scene \
+  --browser <chrome-headless-shell> --output /tmp/ink.mp4 --determinism-check
+```
+
+**Merge order note:** `index.json` is generated from whatever packs are present, so parallel pack PRs (e.g. #36's `launch-kinetic` / `vfx-and-foley`) will touch the same file. Whoever lands second re-runs `python3 scripts/build-index.py` and pushes the regenerated `index.json` + `dist/` zips.
+
+## Vendored dependencies
+
+`diorama-3d` vendors two MIT libraries inside the pack (no `npm ci` runs on install; a default `facet` install stays free of Three.js):
+
+- Three.js r180 (`threejs-flythrough/three.module.min.js` + `three.core.min.js`) — MIT, sha256 in `THIRD_PARTY_NOTICES.md`.
+- Zdog v1.1.3 (`zdog-pseudo3d-diagram/zdog.dist.min.js`) — MIT, sha256 in `THIRD_PARTY_NOTICES.md`.
+
+Both were verified against the npm registry integrity hashes before vendoring. No `three.quarks` (unseeded random) and no React Three Fiber are included.

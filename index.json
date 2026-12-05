@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "packs": [
+    {
+      "id": "art-motion",
+      "version": "0.1.0",
+      "title": "Art Motion",
+      "summary": "Illustrated art styles: ink walkers, watercolour timelapses, risograph/woodcut posters and cut-paper collage.",
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/art-motion-0.1.0.zip",
+      "sha256": "2bc85610bc59b35184eb646dfed841ec655727b4ee1fee17e3e250f0abe6f5eb",
+      "size_bytes": 12153,
+      "license": "MIT",
+      "recipes": [
+        {
+          "id": "cut-paper-collage",
+          "pack": "art-motion",
+          "version": "0.1.0",
+          "title": "Cut Paper Collage",
+          "summary": "Layered torn-paper collage \u2014 jagged sun, hills, drifting clouds and a bird \u2014 with motion held on twos like classic paper animation.",
+          "contract": "canvas-frame",
+          "tags": [
+            "cut-paper",
+            "collage",
+            "torn-paper",
+            "held-on-twos"
+          ],
+          "shapes": [
+            "16:9"
+          ],
+          "default_fps": 24,
+          "license": "MIT"
+        },
+        {
+          "id": "ink-walker-scene",
+          "pack": "art-motion",
+          "version": "0.1.0",
+          "title": "Ink Walker Scene",
+          "summary": "SVG-free ink-on-paper walking figure crossing the scene while the light cycles day to dusk to night to dawn.",
+          "contract": "canvas-frame",
+          "tags": [
+            "ink",
+            "walker",
+            "day-night",
+            "editorial",
+            "character"
+          ],
+          "shapes": [
+            "16:9"
+          ],
+          "default_fps": 24,
+          "license": "MIT"
+        },
+        {
+          "id": "risograph-woodcut-poster",
+          "pack": "art-motion",
+          "version": "0.1.0",
+          "title": "Risograph Woodcut Poster",
+          "summary": "Risograph / woodcut editorial poster: halftone sun, hatched mountains and dark foreground overprinted in three inks with a misregistration wobble.",
+          "contract": "canvas-frame",
+          "tags": [
+            "risograph",
+            "woodcut",
+            "poster",
+            "halftone",
+            "editorial"
+          ],
+          "shapes": [
+            "16:9"
+          ],
+          "default_fps": 24,
+          "license": "MIT"
+        },
+        {
+          "id": "watercolour-timelapse",
+          "pack": "art-motion",
+          "version": "0.1.0",
+          "title": "Watercolour Timelapse",
+          "summary": "A watercolour landscape revealed mark by mark, as if painted live: sky washes, hills, tree, then grass strokes.",
+          "contract": "canvas-frame",
+          "tags": [
+            "watercolour",
+            "timelapse",
+            "painting",
+            "landscape"
+          ],
+          "shapes": [
+            "16:9"
+          ],
+          "default_fps": 24,
+          "license": "MIT"
+        }
+      ]
+    },
+    {
+      "id": "diorama-3d",
+      "version": "0.1.0",
+      "title": "Diorama 3D",
+      "summary": "3D and pseudo-3D worlds: pop-up papercraft dioramas, Zdog diagrams and an opt-in Three.js flythrough. 3D dependencies live inside this pack only.",
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/diorama-3d-0.1.0.zip",
+      "sha256": "b34f1daf7578121573f7fe3689596df8e50f9bdfa02378542436a3272e9b626f",
+      "size_bytes": 200054,
+      "license": "MIT",
+      "recipes": [
+        {
+          "id": "popup-papercraft-world",
+          "pack": "diorama-3d",
+          "version": "0.1.0",
+          "title": "Pop-up Papercraft World",
+          "summary": "Hinged cardstock diorama that unfolds on the card \u2014 flaps swing open, a house and trees pop up \u2014 with a tilt-shift macro-lens treatment.",
+          "contract": "canvas-frame",
+          "tags": [
+            "papercraft",
+            "diorama",
+            "pop-up",
+            "tilt-shift",
+            "3d"
+          ],
+          "shapes": [
+            "16:9"
+          ],
+          "default_fps": 24,
+          "license": "MIT"
+        },
+        {
+          "id": "threejs-flythrough",
+          "pack": "diorama-3d",
+          "version": "0.1.0",
+          "title": "Three.js Flythrough",
+          "summary": "Opt-in Three.js camera flythrough over a seeded low-poly valley with buildings and dust motes. Three.js is vendored in this recipe folder only.",
+          "contract": "canvas-frame",
+          "tags": [
+            "three.js",
+            "flythrough",
+            "3d",
+            "webgl",
+            "opt-in"
+          ],
+          "shapes": [
+            "16:9"
+          ],
+          "default_fps": 24,
+          "license": "MIT"
+        },
+        {
+          "id": "zdog-pseudo3d-diagram",
+          "pack": "diorama-3d",
+          "version": "0.1.0",
+          "title": "Zdog Pseudo-3D Diagram",
+          "summary": "Lightweight zero-WebGL pseudo-3D explainer: flat Zdog boxes, cone and hemisphere rotating as a bar-chart diorama.",
+          "contract": "canvas-frame",
+          "tags": [
+            "zdog",
+            "pseudo-3d",
+            "diagram",
+            "explainer",
+            "3d"
+          ],
+          "shapes": [
+            "16:9"
+          ],
+          "default_fps": 24,
+          "license": "MIT"
+        }
+      ]
+    }
+  ]
+}
