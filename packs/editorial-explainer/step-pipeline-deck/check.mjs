@@ -91,6 +91,19 @@ const expectedSlotTop = (i) => {
   return areaY + i * (cardH + gap) + 28;
 };
 
+function assertFiniteArgs(calls) {
+  const walk = (value, where) => {
+    if (typeof value === "number") {
+      assert.ok(Number.isFinite(value), `non-finite number at ${where}: ${value}`);
+    } else if (Array.isArray(value)) {
+      value.forEach((v, i) => walk(v, `${where}[${i}]`));
+    } else if (value && typeof value === "object") {
+      for (const [k, v] of Object.entries(value)) walk(v, `${where}.${k}`);
+    }
+  };
+  for (const c of calls) walk(c.args, c.name);
+}
+
 describe("step-pipeline-deck checks", () => {
   it("recipe.json names this recipe and the canvas-frame contract", () => {
     assert.equal(manifest.id, "step-pipeline-deck");
@@ -140,5 +153,11 @@ describe("step-pipeline-deck checks", () => {
     assert.doesNotMatch(src, /\bDate\.now\b/);
     assert.doesNotMatch(src, /\bfetch\s*\(/);
     assert.doesNotMatch(src, /https?:\/\//);
+  });
+
+  it("never emits NaN or non-finite canvas arguments", () => {
+    for (const t of [0, 0.1, 1.05, 3, 8, 15.999]) {
+      assertFiniteArgs(render(t));
+    }
   });
 });

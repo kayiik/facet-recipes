@@ -1,0 +1,109 @@
+{
+  "ok": true,
+  "tool": "visual_qa",
+  "operation": "run",
+  "result": {
+    "frame_count": 5,
+    "frames": [
+      {
+        "path": "review_frames/frame_1_0s.jpg",
+        "timestamp": 1
+      },
+      {
+        "path": "review_frames/frame_4_5s.jpg",
+        "timestamp": 4.5
+      },
+      {
+        "path": "review_frames/frame_9_0s.jpg",
+        "timestamp": 9
+      },
+      {
+        "path": "review_frames/frame_13_5s.jpg",
+        "timestamp": 13.5
+      },
+      {
+        "path": "review_frames/frame_17_0s.jpg",
+        "timestamp": 17
+      }
+    ],
+    "gates": [
+      {
+        "name": "reading_time",
+        "status": "pass"
+      },
+      {
+        "name": "safe_zones_9x16",
+        "status": "pass"
+      },
+      {
+        "name": "layout_hygiene",
+        "status": "pass"
+      },
+      {
+        "name": "dead_air_and_poster",
+        "status": "pass"
+      },
+      {
+        "name": "audio_loudness_and_sync",
+        "status": "pass"
+      },
+      {
+        "name": "byte_chain",
+        "status": "pass"
+      }
+    ],
+    "input": "final-fixed.mp4",
+    "operation": "review",
+    "review_status": "pass"
+  },
+  "warnings": [],
+  "execution": {
+    "provider": "local",
+    "network": false,
+    "external_write": true,
+    "estimated_cost": 0,
+    "actual_cost": 0
+  },
+  "artifacts": [
+    {
+      "path": "/data/OpenBot/Agents/agent-4c060d5d-7c5a-4816-8e05-4868a8c4a674/evidence/review_frames/frame_1_0s.jpg",
+      "media_type": "image/jpeg",
+      "size_bytes": 122940,
+      "sha256": "13597feb3b6beb26992ab1f7b35276ea73ffb17d2a8d37a7741d9c9c17ab0c6b",
+      "tool": "visual_qa",
+      "facet_version": "0.0.3-dev"
+    },
+    {
+      "path": "/data/OpenBot/Agents/agent-4c060d5d-7c5a-4816-8e05-4868a8c4a674/evidence/review_frames/frame_4_5s.jpg",
+      "media_type": "image/jpeg",
+      "size_bytes": 125209,
+      "sha256": "09a5d2132aa0efbf82c0c1e21385e87d6f1bfb34e89ca6326106eb247010582d",
+      "tool": "visual_qa",
+      "facet_version": "0.0.3-dev"
+    },
+    {
+      "path": "/data/OpenBot/Agents/agent-4c060d5d-7c5a-4816-8e05-4868a8c4a674/evidence/review_frames/frame_9_0s.jpg",
+      "media_type": "image/jpeg",
+      "size_bytes": 142825,
+      "sha256": "84fab6d7d48ed6a5beafe7cd73a2d7e4ea01bf621bfb6ecc9c63c2585339d8be",
+      "tool": "visual_qa",
+      "facet_version": "0.0.3-dev"
+    },
+    {
+      "path": "/data/OpenBot/Agents/agent-4c060d5d-7c5a-4816-8e05-4868a8c4a674/evidence/review_frames/frame_13_5s.jpg",
+      "media_type": "image/jpeg",
+      "size_bytes": 136158,
+      "sha256": "28014c54c45315bfb21d4214ce2e3796b1ffd3c1c0514401ac0898abfe764b56",
+      "tool": "visual_qa",
+      "facet_version": "0.0.3-dev"
+    },
+    {
+      "path": "/data/OpenBot/Agents/agent-4c060d5d-7c5a-4816-8e05-4868a8c4a674/evidence/review_frames/frame_17_0s.jpg",
+      "media_type": "image/jpeg",
+      "size_bytes": 115253,
+      "sha256": "57a5bf5b3af7a8febea5464f270914ac38d56e67cdad39998c1d7519b88069e3",
+      "tool": "visual_qa",
+      "facet_version": "0.0.3-dev"
+    }
+  ]
+}

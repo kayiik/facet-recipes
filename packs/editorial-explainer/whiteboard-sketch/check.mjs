@@ -61,6 +61,19 @@ function render(t, { cues = [], props = {}, rng } = {}) {
   return ctx.calls;
 }
 
+function assertFiniteArgs(calls) {
+  const walk = (value, where) => {
+    if (typeof value === "number") {
+      assert.ok(Number.isFinite(value), `non-finite number at ${where}: ${value}`);
+    } else if (Array.isArray(value)) {
+      value.forEach((v, i) => walk(v, `${where}[${i}]`));
+    } else if (value && typeof value === "object") {
+      for (const [k, v] of Object.entries(value)) walk(v, `${where}.${k}`);
+    }
+  };
+  for (const c of calls) walk(c.args, c.name);
+}
+
 describe("whiteboard-sketch checks", () => {
   it("recipe.json names this recipe and the canvas-frame contract", () => {
     assert.equal(manifest.id, "whiteboard-sketch");
@@ -95,5 +108,11 @@ describe("whiteboard-sketch checks", () => {
     assert.doesNotMatch(src, /\bDate\.now\b/);
     assert.doesNotMatch(src, /\bfetch\s*\(/);
     assert.doesNotMatch(src, /https?:\/\//);
+  });
+
+  it("never emits NaN or non-finite canvas arguments", () => {
+    for (const t of [0, 1, 3, 6, 9, 11.999]) {
+      assertFiniteArgs(render(t));
+    }
   });
 });

@@ -63,6 +63,19 @@ function render(t, { cues = [], props = {}, rng } = {}) {
 
 const speckles = (calls) => calls.filter((c) => c.name === "fillRect" && c.args[2] === 2 && c.args[3] === 2);
 
+function assertFiniteArgs(calls) {
+  const walk = (value, where) => {
+    if (typeof value === "number") {
+      assert.ok(Number.isFinite(value), `non-finite number at ${where}: ${value}`);
+    } else if (Array.isArray(value)) {
+      value.forEach((v, i) => walk(v, `${where}[${i}]`));
+    } else if (value && typeof value === "object") {
+      for (const [k, v] of Object.entries(value)) walk(v, `${where}.${k}`);
+    }
+  };
+  for (const c of calls) walk(c.args, c.name);
+}
+
 describe("spatial-board-map checks", () => {
   it("recipe.json names this recipe and the canvas-frame contract", () => {
     assert.equal(manifest.id, "spatial-board-map");
@@ -102,5 +115,11 @@ describe("spatial-board-map checks", () => {
 
   it("renders a portrait frame without throwing", () => {
     assert.ok(render(1).length > 0);
+  });
+
+  it("never emits NaN or non-finite canvas arguments", () => {
+    for (const t of [0, 1, 5.628, 8.933, 12, 17.999]) {
+      assertFiniteArgs(render(t));
+    }
   });
 });
