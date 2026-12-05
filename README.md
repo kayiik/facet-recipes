@@ -17,8 +17,8 @@ Every recipe installed via `facet recipes install <pack>` runs offline on `facet
 | Pack | Tracking Issue | Focus | Status |
 | --- | --- | --- | --- |
 | `editorial-explainer` | [`kayiik/facet#35`](https://github.com/kayiik/facet/issues/35) / [`#10`](https://github.com/kayiik/facet/issues/10) | `Rough.js` spatial-board maps, step-pipeline decks, Vox/whiteboard grammars | planned |
-| `launch-kinetic` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | SaaS launch reels, kinetic typography, webpage showcase, anime UI punch | in progress |
-| `vfx-and-foley` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | Procedural WAV foley, curated seeded `pixelfx`, seekable `Lottie` micro-icons | in progress |
+| `launch-kinetic` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | SaaS launch reels, kinetic typography, webpage showcase, anime UI punch | **shipped 0.1.0** |
+| `vfx-and-foley` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | Procedural WAV foley, curated seeded `pixelfx`, seekable `Lottie` micro-icons | **shipped 0.1.0** |
 | `art-motion` | [`kayiik/facet#37`](https://github.com/kayiik/facet/issues/37) | Ink-on-paper walkers, watercolour timelapses, risograph/woodcut, cut-paper | **shipped 0.1.0** |
 | `diorama-3d` | [`kayiik/facet#37`](https://github.com/kayiik/facet/issues/37) | Pop-up papercraft worlds, `Zdog` pseudo-3D diagrams, opt-in `Three.js`/R3F | **shipped 0.1.0** |
 
@@ -34,6 +34,19 @@ Every recipe installed via `facet recipes install <pack>` runs offline on `facet
 - `popup-papercraft-world` (6 s) — hinged cardstock diorama that unfolds: flaps swing open, house and trees pop up, tilt-shift macro lens.
 - `zdog-pseudo3d-diagram` (6 s) — lightweight zero-WebGL pseudo-3D explainer props (Zdog v1.1.3, MIT, vendored).
 - `threejs-flythrough` (8 s) — opt-in Three.js r180 camera flythrough over a seeded low-poly valley (Three.js r180, MIT, vendored). Three.js is **not** in the default `facet` install; it ships inside this pack only.
+
+### `launch-kinetic` 0.1.0 — product launch promos
+
+- `saas-launch-reel` (`remotion`) — three-act kinetic-type product reveal.
+- `website-showcase` (`hyperframes`) — captured-UI zoom with anchored callouts.
+- `anime-ui-punch` (`hyperframes`) — sakuga-style impact, burst, smoke and shake.
+- `quick-vertical-hook` (`remotion`) — one-prompt JSON-spec 9:16 reel.
+
+### `vfx-and-foley` 0.1.0 — procedural VFX and sound
+
+- `procedural-foley` (`canvas-frame`) — seeded pure-JS WAV generator and visualizer.
+- `pixel-vfx-pack` (`canvas-frame`) — 20 curated seeded pixel effects.
+- `lottie-micro-icons` (`hyperframes`) — seekable vector icon kit.
 
 ## Marketplace Registry
 
@@ -58,7 +71,8 @@ THIRD_PARTY_NOTICES.md              # attribution + provenance for every vendore
 ## Building and verifying
 
 ```bash
-python3 scripts/validate-packs.py packs            # 7 recipes, 0 failures
+python3 scripts/validate-packs.py packs            # 14 recipes, 0 failures
+node --test "packs/*/*/check.mjs"                  # per-recipe checks
 python3 scripts/build-index.py                     # rebuilds dist/ + index.json
 python3 scripts/validate-packs.py --index index.json
 ```

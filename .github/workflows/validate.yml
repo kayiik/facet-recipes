@@ -1,0 +1,26 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recipe checks
+        run: node --test "packs/*/*/check.mjs"
+      - name: Validate packs and registry
+        run: python3 scripts/validate-packs.py --index index.json
+      - name: Rebuild archives and confirm the index is in sync
+        run: |
+          python3 scripts/build-index.py
+          git diff --exit-code -- index.json dist/

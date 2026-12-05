@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Website Showcase — captured UI zoom + anchored callouts</title>
+  <script src="./assets/vendor/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0b0b12; overflow: hidden; font-family: sans-serif; }
+    .stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .browser { width: 78%; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6); transform-origin: 50% 40%; }
+    .chrome { background: #e9ecef; padding: 14px 20px; display: flex; gap: 10px; align-items: center; }
+    .dot { width: 16px; height: 16px; border-radius: 50%; }
+    .url { margin-left: 16px; background: #ffffff; border-radius: 999px; padding: 8px 20px; font-size: 20px; color: #495057; flex: 1; }
+    .page { padding: 48px 56px 56px 56px; color: #212529; }
+    .hero { font-size: 64px; font-weight: 800; line-height: 1.1; }
+    .hero em { color: #4361ee; font-style: normal; }
+    .sub { font-size: 28px; color: #495057; margin-top: 16px; }
+    .cta { display: inline-block; margin-top: 28px; background: #4361ee; color: #fff; font-size: 26px; font-weight: 700; border-radius: 999px; padding: 16px 36px; }
+    .cards { display: flex; gap: 24px; margin-top: 40px; }
+    .card { flex: 1; background: #f1f3f5; border-radius: 12px; padding: 24px; font-size: 22px; font-weight: 700; }
+    .card small { display: block; font-weight: 400; color: #495057; margin-top: 8px; font-size: 19px; }
+    .callout { position: absolute; background: #ffd166; color: #212529; font-size: 24px; font-weight: 700; border-radius: 999px; padding: 12px 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); white-space: nowrap; }
+    .callout::after { content: ""; position: absolute; left: 50%; bottom: -12px; margin-left: -12px; border: 12px solid transparent; border-top-color: #ffd166; border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div data-composition-id="root" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+    <div class="stage">
+      <div class="browser" id="browser">
+        <div class="chrome">
+          <span class="dot" style="background:#e63946"></span>
+          <span class="dot" style="background:#f7c548"></span>
+          <span class="dot" style="background:#80ed99"></span>
+          <span class="url">yourproduct.example — launch</span>
+        </div>
+        <div class="page" id="page">
+          <div class="hero">Ship your launch<br><em>in one reel.</em></div>
+          <div class="sub">Product films, composed by agents — offline, deterministic, on brand.</div>
+          <span class="cta" id="cta">Start free</span>
+          <div class="cards">
+            <div class="card" id="card-1">Deterministic<small>Same prompt, same frames.</small></div>
+            <div class="card" id="card-2">Offline<small>No uploads, no cloud.</small></div>
+            <div class="card" id="card-3">On brand<small>Your type, your palette.</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" id="callout-1" style="left: 22%; top: 12%;">Hero, in focus</div>
+    <div class="callout" id="callout-2" style="left: 58%; top: 70%;">One clear CTA</div>
+    <div class="callout" id="callout-3" style="left: 30%; top: 82%;">Three proof points</div>
+  </div>
+  <script>
+    // Paused GSAP timeline; the HyperFrames renderer seeks it per frame.
+    // 0–2s: browser settles in. 2–4.4s: camera zooms into the hero by
+    // scaling the whole browser (so no text is ever clipped out of its
+    // panel mid-zoom). 4.4–5.2s: zoom settles back. 5.2–8s: anchored
+    // callouts pop in sequence at rest scale.
+    const tl = gsap.timeline({ paused: true });
+    // HyperFrames discovers timelines from this registry — without it,
+    // the animation never plays during preview or render.
+    window.__timelines = window.__timelines || {};
+    window.__timelines["root"] = tl;
+    tl.from("#browser", { scale: 0.92, duration: 1.6, ease: "power3.out" }, 0);
+    tl.to("#browser", { scale: 1.18, transformOrigin: "50% 40%", duration: 2.4, ease: "power2.inOut" }, 2);
+    tl.to("#browser", { scale: 1, duration: 0.8, ease: "power2.inOut" }, 4.4);
+    tl.from("#callout-1", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 5.4);
+    tl.from("#callout-2", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 6.2);
+    tl.from("#callout-3", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 7);
+  </script>
+</body>
+</html>
