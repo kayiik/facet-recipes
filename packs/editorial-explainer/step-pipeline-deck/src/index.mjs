@@ -30,6 +30,41 @@ function clamp01(v) {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
+function hashString(value) {
+  const str = String(value ?? 0);
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function mulberry32(state) {
+  let a = state >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Fresh PRNG per element, seeded from meta.seed: stroke jitter is identical
+// on every frame even though the harness reseeds its per-frame rng.
+function stableRng(label) {
+  return mulberry32(hashString(`${meta.seed}:${label}`));
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function easeInOutCubic(t) {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
 function easeOutBack(t) {
   const x = clamp01(t);
   const c1 = 1.70158;
@@ -59,13 +94,19 @@ function roughBox(ctx, x, y, w, h, rng, { fill, stroke = PALETTE.ink, lineWidth 
   ctx.restore();
 }
 
+// Accept both a cues array and the {"version","cues":[...]} envelope.
+export function cueList(cues) {
+  if (Array.isArray(cues)) return cues;
+  if (cues && Array.isArray(cues.cues)) return cues.cues;
+  return [];
+}
+
 function cueTime(cues, id, fallbackSec) {
-  if (!Array.isArray(cues)) return fallbackSec;
-  const hit = cues.find((c) => c && c.id === id && typeof c.start_sec === "number");
+  const hit = cueList(cues).find((c) => c && c.id === id && typeof c.start_sec === "number");
   return hit ? hit.start_sec : fallbackSec;
 }
 
-export function renderFrame(ctx, { t, duration, width, height, props = {}, cues = [], rng }) {
+export function renderFrame(ctx, { t, duration, width, height, props = {}, cues = [] }) {
   const portrait = height > width;
   const safeTop = portrait ? Math.round(height * 0.09) : Math.round(height * 0.07);
   const safeBottom = portrait ? Math.round(height * 0.2) : Math.round(height * 0.12);
@@ -132,7 +173,7 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
     const accent = PALETTE.colors[i % PALETTE.colors.length];
     const revealed = t >= stepTimes[i];
     if (!revealed) {
-      roughBox(ctx, r.x, r.y, r.w, r.h, rng, { stroke: PALETTE.dashed, lineWidth: 2.5, dashed: true });
+      roughBox(ctx, r.x, r.y, r.w, r.h, stableRng(`slot:${i}`), { stroke: PALETTE.dashed, lineWidth: 2.5, dashed: true });
       ctx.save();
       ctx.fillStyle = PALETTE.dashed;
       ctx.font = `700 ${portrait ? 40 : 32}px ui-monospace, monospace`;
@@ -149,11 +190,11 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
     ctx.scale(0.92 + 0.08 * p, 0.92 + 0.08 * p);
     ctx.translate(-(r.x + r.w * 0.5), -(r.y + r.h * 0.5));
 
-    roughBox(ctx, r.x, r.y, r.w, r.h, rng, { fill: PALETTE.card, stroke: PALETTE.ink, lineWidth: 3.5 });
+    roughBox(ctx, r.x, r.y, r.w, r.h, stableRng(`card:${i}`), { fill: PALETTE.card, stroke: PALETTE.ink, lineWidth: 3.5 });
     // Colored badge header
     const badgeW = portrait ? 76 : 64;
     const badgeH = portrait ? 48 : 40;
-    roughBox(ctx, r.x + 24, r.y + 24, badgeW, badgeH, rng, { fill: accent, stroke: PALETTE.ink, lineWidth: 2.5 });
+    roughBox(ctx, r.x + 24, r.y + 24, badgeW, badgeH, stableRng(`badge:${i}`), { fill: accent, stroke: PALETTE.ink, lineWidth: 2.5 });
     ctx.fillStyle = PALETTE.card;
     ctx.font = `800 ${portrait ? 26 : 22}px ui-monospace, monospace`;
     ctx.textAlign = "center";
@@ -174,11 +215,15 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
     ctx.restore();
   });
 
-  // Gliding document icon tracking the active step
+  // Gliding document icon: eases from the previous slot to the active one
   if (activeIdx >= 0) {
-    const curr = rects[activeIdx];
-    const iconX = curr.x + curr.w - (portrait ? 74 : 54);
-    const iconY = curr.y + (portrait ? 28 : 20);
-    roughBox(ctx, iconX, iconY, 44, 56, rng, { fill: "#FFF3D6", stroke: PALETTE.ink, lineWidth: 2.5 });
+    const to = rects[activeIdx];
+    const from = rects[Math.max(0, activeIdx - 1)];
+    const travel = easeInOutCubic((t - stepTimes[activeIdx]) / 0.5);
+    const insetX = portrait ? 74 : 54;
+    const insetY = portrait ? 28 : 20;
+    const iconX = lerp(from.x + from.w - insetX, to.x + to.w - insetX, travel);
+    const iconY = lerp(from.y + insetY, to.y + insetY, travel);
+    roughBox(ctx, iconX, iconY, 44, 56, stableRng("icon"), { fill: "#FFF3D6", stroke: PALETTE.ink, lineWidth: 2.5 });
   }
 }

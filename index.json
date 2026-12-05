@@ -169,8 +169,8 @@
       "title": "Editorial Explainer",
       "summary": "Narration-driven editorial motion: spatial-board maps, step pipelines, data-comparison cards and whiteboard sketches for 9:16 and 16:9 explainers.",
       "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/editorial-explainer-0.1.0.zip",
-      "sha256": "24d493043e0c8a8df91d3df58b825672e4743a7faf52f950b423171d93ad7c5f",
-      "size_bytes": 20258,
+      "sha256": "fdd984a0ddf72d9b03b39cc8137d5ab43143ad6724512649646ecbecadb1e4d6",
+      "size_bytes": 28934,
       "license": "MIT",
       "recipes": [
         {

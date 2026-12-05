@@ -38,6 +38,33 @@ function clamp01(v) {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
+function hashString(value) {
+  const str = String(value ?? 0);
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function mulberry32(state) {
+  let a = state >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Module-local PRNG seeded from meta.seed. A fresh instance per layer keeps
+// static geometry and stroke jitter identical on every frame, so nothing
+// strobes when the harness reseeds its injected per-frame rng.
+function stableRng(label) {
+  return mulberry32(hashString(`${meta.seed}:${label}`));
+}
+
 function easeOutCubic(t) {
   const x = 1 - clamp01(t);
   return 1 - x * x * x;
@@ -103,9 +130,15 @@ function roughCircle(ctx, cx, cy, r, rng, { stroke = PALETTE.ink, lineWidth = 3,
   ctx.restore();
 }
 
+// Accept both a cues array and the {"version","cues":[...]} envelope.
+export function cueList(cues) {
+  if (Array.isArray(cues)) return cues;
+  if (cues && Array.isArray(cues.cues)) return cues.cues;
+  return [];
+}
+
 function resolveCueTime(cues, id, fallbackSec) {
-  if (!Array.isArray(cues)) return fallbackSec;
-  const hit = cues.find((c) => c && c.id === id && typeof c.start_sec === "number");
+  const hit = cueList(cues).find((c) => c && c.id === id && typeof c.start_sec === "number");
   return hit ? hit.start_sec : fallbackSec;
 }
 
@@ -140,13 +173,13 @@ function drawPaperBoard(ctx, width, height, rng) {
   ctx.restore();
 }
 
-export function renderFrame(ctx, { t, duration, width, height, props = {}, cues = [], rng }) {
+export function renderFrame(ctx, { t, duration, width, height, props = {}, cues = [] }) {
   const portrait = height > width;
   const safeTop = portrait ? Math.round(height * 0.09) : Math.round(height * 0.07);
   const safeBottom = portrait ? Math.round(height * 0.2) : Math.round(height * 0.12);
   const safeSide = portrait ? Math.round(width * 0.11) : Math.round(width * 0.06);
 
-  drawPaperBoard(ctx, width, height, rng);
+  drawPaperBoard(ctx, width, height, stableRng("paper"));
 
   const chapter = props.chapter || "01 · RETRIEVAL MAP";
   const title = props.title || "Chunking Without Context";
@@ -177,16 +210,22 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
   const focusX = boardX + targetNode.x * boardW;
   const focusY = boardY + targetNode.y * boardH;
 
+  // Editorial "breathing" camera: a slow deterministic drift keeps the print
+  // alive through held captions and the tail, so the poster frame never
+  // freezes for more than a couple of seconds.
+  const driftX = Math.sin((t / 4) * Math.PI) * 7;
+  const driftY = Math.cos((t / 4.7) * Math.PI) * 4;
+
   ctx.save();
   ctx.translate(width * 0.5, height * 0.5);
   ctx.scale(camScale, camScale);
   ctx.translate(
-    lerp(-width * 0.5, -focusX * 0.35 - width * 0.325, zoomP),
-    lerp(-height * 0.5, -focusY * 0.35 - height * 0.325, zoomP)
+    lerp(-width * 0.5, -focusX * 0.35 - width * 0.325, zoomP) + driftX,
+    lerp(-height * 0.5, -focusY * 0.35 - height * 0.325, zoomP) + driftY
   );
 
   // Draw board outer frame
-  roughRect(ctx, boardX, boardY, boardW, boardH, rng, {
+  roughRect(ctx, boardX, boardY, boardW, boardH, stableRng("board-frame"), {
     fill: "rgba(255, 253, 247, 0.78)",
     stroke: PALETTE.ink,
     lineWidth: 3.5,
@@ -209,12 +248,12 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
   for (let i = 0; i < centers.length - 1; i++) {
     const a = centers[i];
     const b = centers[i + 1];
-    roughLine(ctx, a.cx, a.cy, b.cx, b.cy, rng, 1.5);
+    roughLine(ctx, a.cx, a.cy, b.cx, b.cy, stableRng(`arrow:${a.id}:${b.id}`), 1.5);
   }
   ctx.restore();
 
   for (const n of centers) {
-    roughRect(ctx, n.cx - blockW * 0.5, n.cy - blockH * 0.5, blockW, blockH, rng, {
+    roughRect(ctx, n.cx - blockW * 0.5, n.cy - blockH * 0.5, blockW, blockH, stableRng(`node:${n.id}`), {
       fill: n.color || PALETTE.card,
       stroke: PALETTE.ink,
       lineWidth: 3,
@@ -236,7 +275,7 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
     const py = lerp(centers[0].cy, centers[2].cy, morphP);
     const cardW = lerp(74, 28, morphP);
     const cardH = lerp(92, 28, morphP);
-    roughRect(ctx, px - cardW * 0.5, py - cardH * 0.5, cardW, cardH, rng, {
+    roughRect(ctx, px - cardW * 0.5, py - cardH * 0.5, cardW, cardH, stableRng("morph"), {
       fill: PALETTE.blue,
       stroke: PALETTE.ink,
       lineWidth: 3,
@@ -251,7 +290,7 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
       const r = k * (portrait ? 58 : 48) * ringP;
       ctx.save();
       ctx.globalAlpha = Math.max(0.18, 0.8 - k * 0.2);
-      roughCircle(ctx, centers[2].cx, centers[2].cy, r, rng, {
+      roughCircle(ctx, centers[2].cx, centers[2].cy, r, stableRng(`ring:${k}`), {
         stroke: PALETTE.sage,
         lineWidth: 3,
         roughness: 1.3,
@@ -271,7 +310,7 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
     ctx.globalAlpha = clamp01(slamP * 1.4);
     const sw = portrait ? 340 : 280;
     const sh = portrait ? 86 : 70;
-    roughRect(ctx, -sw * 0.5, -sh * 0.5, sw, sh, rng, {
+    roughRect(ctx, -sw * 0.5, -sh * 0.5, sw, sh, stableRng("stamp"), {
       fill: "rgba(214, 69, 58, 0.12)",
       stroke: PALETTE.accent,
       lineWidth: 5,
@@ -291,7 +330,7 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
   ctx.save();
   const pillW = Math.min(boardW, portrait ? 420 : 360);
   const pillH = portrait ? 52 : 44;
-  roughRect(ctx, safeSide, safeTop, pillW, pillH, rng, {
+  roughRect(ctx, safeSide, safeTop, pillW, pillH, stableRng("pill"), {
     fill: PALETTE.ink,
     stroke: PALETTE.ink,
     lineWidth: 2,

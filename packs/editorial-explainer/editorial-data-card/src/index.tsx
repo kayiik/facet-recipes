@@ -1,5 +1,13 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import {
+  AbsoluteFill,
+  Composition,
+  interpolate,
+  registerRoot,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
 
 export interface EditorialDataCardProps {
   title?: string;
@@ -10,6 +18,10 @@ export interface EditorialDataCardProps {
   rightValue?: number;
   unit?: string;
   source?: string;
+  width?: number;
+  height?: number;
+  fps?: number;
+  durationSeconds?: number;
 }
 
 /**
@@ -115,3 +127,40 @@ export const EditorialDataCard: React.FC<EditorialDataCardProps> = ({
 };
 
 export default EditorialDataCard;
+
+export const EditorialDataCardComposition = () => (
+  <Composition
+    id="editorial-data-card"
+    component={EditorialDataCard}
+    durationInFrames={180}
+    fps={30}
+    width={1080}
+    height={1920}
+    defaultProps={{
+      title: "Fixed vs. Semantic Chunking",
+      subtitle: "Top-5 Retrieval Recall (%)",
+      leftLabel: "Fixed 512-Token",
+      leftValue: 61,
+      rightLabel: "Semantic Sections",
+      rightValue: 89,
+      unit: "%",
+      source: "Benchmark fixture (MIT)",
+    }}
+    calculateMetadata={({ props }) => {
+      const p = props as EditorialDataCardProps;
+      const fps = p.fps ?? 30;
+      const durationSeconds = p.durationSeconds ?? 6;
+      return {
+        width: p.width ?? 1080,
+        height: p.height ?? 1920,
+        fps,
+        durationInFrames: Math.round(durationSeconds * fps),
+      };
+    }}
+  />
+);
+
+// facet's video_compose renders this file directly with
+// `remotion render <stagedEntry> editorial-data-card`, which requires the
+// entry to register its root.
+registerRoot(EditorialDataCardComposition);

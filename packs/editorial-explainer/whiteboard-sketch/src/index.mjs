@@ -30,26 +30,58 @@ function clamp01(v) {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
-function drawPartialStroke(ctx, x1, y1, x2, y2, progress, rng) {
+function hashString(value) {
+  const str = String(value ?? 0);
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function mulberry32(state) {
+  let a = state >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Fresh PRNG per callout, seeded from meta.seed: the hand-drawn stroke
+// jitter stays put on every frame even when the harness reseeds its rng.
+function stableRng(label) {
+  return mulberry32(hashString(`${meta.seed}:${label}`));
+}
+
+function drawPartialStroke(ctx, x1, y1, x2, y2, progress, strokeRng) {
   const p = clamp01(progress);
   if (p <= 0) return;
   const ex = x1 + (x2 - x1) * p;
   const ey = y1 + (y2 - y1) * p;
-  const mx = (x1 + ex) * 0.5 + (rng() - 0.5) * 3;
-  const my = (y1 + ey) * 0.5 + (rng() - 0.5) * 3;
+  const mx = (x1 + ex) * 0.5 + (strokeRng() - 0.5) * 3;
+  const my = (y1 + ey) * 0.5 + (strokeRng() - 0.5) * 3;
   ctx.beginPath();
   ctx.moveTo(x1, y1);
   ctx.quadraticCurveTo(mx, my, ex, ey);
   ctx.stroke();
 }
 
+// Accept both a cues array and the {"version","cues":[...]} envelope.
+export function cueList(cues) {
+  if (Array.isArray(cues)) return cues;
+  if (cues && Array.isArray(cues.cues)) return cues.cues;
+  return [];
+}
+
 function cueTime(cues, id, fallbackSec) {
-  if (!Array.isArray(cues)) return fallbackSec;
-  const hit = cues.find((c) => c && c.id === id && typeof c.start_sec === "number");
+  const hit = cueList(cues).find((c) => c && c.id === id && typeof c.start_sec === "number");
   return hit ? hit.start_sec : fallbackSec;
 }
 
-export function renderFrame(ctx, { t, duration, width, height, props = {}, cues = [], rng }) {
+export function renderFrame(ctx, { t, duration, width, height, props = {}, cues = [] }) {
   const portrait = height > width;
   const safeTop = portrait ? Math.round(height * 0.09) : Math.round(height * 0.07);
   const safeBottom = portrait ? Math.round(height * 0.2) : Math.round(height * 0.12);
@@ -95,8 +127,9 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
     if (p <= 0) continue;
 
     ctx.strokeStyle = pts[i].color || PALETTE.blue;
+    ctx.lineWidth = 5;
     if (i > 0) {
-      drawPartialStroke(ctx, pts[i - 1].px, pts[i - 1].py, pts[i].px, pts[i].py, p, rng);
+      drawPartialStroke(ctx, pts[i - 1].px, pts[i - 1].py, pts[i].px, pts[i].py, p, stableRng(`line:${pts[i].id || i}`));
     }
 
     // Anchored circle node
@@ -111,7 +144,9 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
       const ly = pts[i].py + 30;
       ctx.strokeStyle = PALETTE.ink;
       ctx.lineWidth = 3;
-      drawPartialStroke(ctx, pts[i].px, pts[i].py + 16, lx + 140, ly, (p - 0.35) / 0.65, rng);
+      drawPartialStroke(ctx, pts[i].px, pts[i].py + 16, lx + 140, ly, (p - 0.35) / 0.65, stableRng(`leader:${pts[i].id || i}`));
+      // Restore the connector width so the next main stroke is not thinned.
+      ctx.lineWidth = 5;
 
       ctx.fillStyle = PALETTE.ink;
       ctx.font = `700 ${portrait ? 30 : 24}px ui-sans-serif, system-ui, sans-serif`;
