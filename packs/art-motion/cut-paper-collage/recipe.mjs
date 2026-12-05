@@ -79,7 +79,7 @@ function drawTorn(ctx, pts, fill, shadow) {
 }
 
 export function renderFrame(ctx, o) {
-  const { width, height, frame, t, duration, props } = o;
+  const { width, height, frame, t, duration, fps, props } = o;
   const pal = PALETTES[props.palette] || PALETTES.sunset;
   // Held on twos: the pose only advances every 2 frames.
   const pose = Math.floor(frame / 2);
@@ -110,7 +110,7 @@ export function renderFrame(ctx, o) {
   // proportions at any render size.
   const S = width / 1920;
   const BS = 5 * S;
-  const bx = -80 + ((width + 240) * pose) / (duration * 24 / 2);
+  const bx = -80 + ((width + 240) * pose) / Math.max(1, (duration * fps) / 2);
   const by = height * 0.34 + Math.sin(pose * 0.3) * 40;
   const flapUp = pose % 2 === 0;
   ctx.fillStyle = pal.bird;

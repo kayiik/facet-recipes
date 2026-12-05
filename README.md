@@ -24,8 +24,8 @@ Every recipe installed via `facet recipes install <pack>` runs offline on `facet
 
 ### `art-motion` 0.1.0 — illustrated art styles (`canvas-frame`, 1920×1080, 24 fps)
 
-- `ink-walker-scene` (6 s) — SVG-style ink-on-paper figure walking a horizon, day/night lighting cycle. Props: `palette` (day/dusk/night), `speed`.
-- `watercolour-timelapse` (8 s) — deterministic mark-by-mark drawing reveal (260 seeded marks). Props: `palette` (meadow/dusk/mono), `marks` (120–480).
+- `ink-walker-scene` (6 s) — SVG-style ink-on-paper figure walking a horizon, day/night lighting cycle. Props: `palette` (day-night/day/night), `speed`.
+- `watercolour-timelapse` (8 s) — deterministic mark-by-mark drawing reveal (260 seeded marks). Props: `palette` (meadow/dusk/mono).
 - `risograph-woodcut-poster` (5 s) — overprint halftone/woodcut editorial motion, three inks. Props: `inks` (teal-red/blue-orange).
 - `cut-paper-collage` (6 s) — layered torn-paper motion held on twos, bird flies across. Props: `palette` (sunset/meadow).
 

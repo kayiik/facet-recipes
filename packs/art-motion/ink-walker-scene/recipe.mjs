@@ -14,9 +14,10 @@ export const meta = {
 const INK = "#211d18";
 const PAPER = "#f3ecdc";
 
-// Seeded speckle + stars, fixed per run (drawn from the init rng stream).
+// Seeded speckle + stars + leaves, fixed per run (drawn from the init rng stream).
 let speckle = [];
 let stars = [];
+let leaves = [];
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
@@ -73,6 +74,13 @@ export async function init(ctx, o) {
   stars = [];
   for (let i = 0; i < 130; i++) {
     stars.push({ x: o.rng() * o.width, y: o.rng() * o.height * 0.55, r: 0.8 + o.rng() * 1.8, tw: o.rng() * Math.PI * 2 });
+  }
+  // Leaf base positions, seeded once per run (not per frame): renderFrame
+  // only advances them smoothly with t, so they drift instead of strobing.
+  leaves = [];
+  const S = o.width / 1920;
+  for (let i = 0; i < 7; i++) {
+    leaves.push({ bx: o.rng() * o.width, by: 180 * S + o.rng() * 420 * S, drift: 20 + i * 6 });
   }
 }
 
@@ -133,7 +141,7 @@ function drawLeg(ctx, x, hipY, swing, groundY, s) {
 }
 
 export function renderFrame(ctx, o) {
-  const { width, height, t, duration, props, rng } = o;
+  const { width, height, t, duration, props } = o;
   const p = clamp01(t / duration);
   const speed = typeof props.speed === "number" ? props.speed : 1;
   const sky = skyAt(p, props);
@@ -206,11 +214,13 @@ export function renderFrame(ctx, o) {
   const gait = t * 2.4 * Math.PI * speed * 0.55;
   drawWalker(ctx, travel, groundY, gait, 1.15 * S);
 
-  // A few drifting ink leaves, seeded per frame (stable per frame).
+  // A few drifting ink leaves, base positions seeded once in init so they
+  // drift smoothly with t instead of teleporting every frame.
   ctx.fillStyle = INK;
-  for (let i = 0; i < 7; i++) {
-    const lx = ((rng() * width + t * (20 + i * 6)) % (width + 80)) - 40;
-    const ly = 180 * S + rng() * 420 * S + Math.sin(t + i) * 24 * S;
+  for (let i = 0; i < leaves.length; i++) {
+    const leaf = leaves[i];
+    const lx = ((leaf.bx + t * leaf.drift) % (width + 80)) - 40;
+    const ly = leaf.by + Math.sin(t + i) * 24 * S;
     ctx.globalAlpha = 0.5;
     ctx.beginPath();
     ctx.ellipse(lx, ly, 10 * S, 4 * S, Math.sin(t * 2 + i), 0, Math.PI * 2);

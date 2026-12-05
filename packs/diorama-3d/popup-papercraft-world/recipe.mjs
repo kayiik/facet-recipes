@@ -105,7 +105,7 @@ export function renderFrame(ctx, o) {
   const { width, height, t, duration, props } = o;
   const p = Math.min(1, Math.max(0, t / duration));
   const open = smooth(p / 0.45); // unfolds over the first 45% of the clip
-  const sway = Math.sin(t * 0.5) * 8 * (width / 1920);
+  const sway = props.sway === false ? 0 : Math.sin(t * 0.5) * 8 * (width / 1920);
   // Scale vs the 1920x1080 design size (aspect is fixed 16:9).
   const S = width / 1920;
 
@@ -183,7 +183,6 @@ export function renderFrame(ctx, o) {
   vig.addColorStop(1, "rgba(46,38,32,0.28)");
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, width, height);
-  void props;
 }
 
 function roundRect(ctx, x, y, w, h, r) {

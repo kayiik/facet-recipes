@@ -7,8 +7,8 @@
       "title": "Art Motion",
       "summary": "Illustrated art styles: ink walkers, watercolour timelapses, risograph/woodcut posters and cut-paper collage.",
       "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/art-motion-0.1.0.zip",
-      "sha256": "b44c5d0b18dcb0caa921d90cc959aa268aa99d4c31dcf973bf9108eb636545b5",
-      "size_bytes": 12004,
+      "sha256": "2bc85610bc59b35184eb646dfed841ec655727b4ee1fee17e3e250f0abe6f5eb",
+      "size_bytes": 12153,
       "license": "MIT",
       "recipes": [
         {
@@ -97,8 +97,8 @@
       "title": "Diorama 3D",
       "summary": "3D and pseudo-3D worlds: pop-up papercraft dioramas, Zdog diagrams and an opt-in Three.js flythrough. 3D dependencies live inside this pack only.",
       "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/diorama-3d-0.1.0.zip",
-      "sha256": "2b07b74c8e3000adaf33ab235d358ed518519dbb16eb31df6211fc16074223b5",
-      "size_bytes": 200041,
+      "sha256": "b34f1daf7578121573f7fe3689596df8e50f9bdfa02378542436a3272e9b626f",
+      "size_bytes": 200054,
       "license": "MIT",
       "recipes": [
         {
