@@ -23,6 +23,11 @@ describe("saas-launch-reel checks", () => {
     assert.match(tsx, /calculateMetadata/);
     assert.match(tsx, /durationInFrames/);
   });
+  it("registers its root so Remotion CLI can render the entry directly", () => {
+    // facet's video_compose runs `remotion render <stagedEntry> <id>`,
+    // which requires the entry to call registerRoot(...).
+    assert.match(tsx, /registerRoot\(SaasLaunchReelComposition\)/);
+  });
   it("all motion comes from the frame; no unseeded RNG, clock or network", () => {
     assert.match(tsx, /useCurrentFrame\(\)/);
     assert.doesNotMatch(tsx, /Math\.random/);
@@ -39,6 +44,10 @@ describe("saas-launch-reel checks", () => {
     assert.match(tsx, /Act 1: 0–4s/);
     assert.match(tsx, /Act 2: 4–8s/);
     assert.match(tsx, /Act 3: 8–12s/);
+  });
+  it("act 1 holds at full opacity before fading out at the end of the act", () => {
+    assert.match(tsx, /interpolate\(seconds, \[3\.4, 4\], \[1, 0\]/);
+    assert.doesNotMatch(tsx, /interpolate\(seconds, \[0, 4\], \[1, 0\]/);
   });
   it("uses no web fonts", () => {
     assert.doesNotMatch(tsx, /@remotion\/google-fonts/);

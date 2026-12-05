@@ -25,5 +25,8 @@ export function renderFrame(ctx, o) {
   const background = typeof props.background === "string" && props.background ? props.background : "#0b0b12";
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, o.width, o.height);
-  drawEffect(ctx, { ...o, effect, palette });
+  // Seed precedence: the props seed the user asked for, the harness seed,
+  // then the recipe default — drawEffect turns it into the render-stable
+  // layout RNG, so props.seed actually drives the render.
+  drawEffect(ctx, { ...o, effect, palette, seed: props.seed || o.seed || meta.seed });
 }

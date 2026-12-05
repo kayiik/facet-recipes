@@ -3,9 +3,18 @@
 // Every effect is a pure function of (frame, t, seed): particle positions
 // are computed analytically from time, never integrated across frames, so
 // rendering the same frame twice always produces identical pixels — the
-// canvas-frame determinism check depends on this. Only `rng()` (seeded per
-// frame by the harness) supplies randomness; there is no Math.random(),
-// Date, or network access anywhere in this file.
+// canvas-frame determinism check depends on this.
+//
+// Randomness comes from two RNGs, both seeded, never Math.random():
+// - `rng` — the layout RNG, seeded from the render seed only. It is
+//   identical on every frame of a render, so scatter points stay put and
+//   particles animate smoothly instead of teleporting. (The harness
+//   re-seeds its own rng per frame, so drawing layout from it would
+//   strobe at 30 Hz.)
+// - `frameRng` — the harness's per-frame RNG, kept only where
+//   frame-to-frame jitter is intentional (glitch-slice).
+//
+// There is no Date, or network access anywhere in this file.
 //
 // All drawing is fillRect pixels on the 2d context: crisp retro squares at
 // any scale, and a mock context can record the calls for the spill/seam/RNG
@@ -41,8 +50,12 @@ export const PALETTES = {
 };
 
 function px(ctx, x, y, s, color) {
+  // Zero-size rects paint nothing; skip them so the recorded calls never
+  // contain a degenerate rect at a frame edge.
+  const size = Math.round(s);
+  if (size <= 0) return;
   ctx.fillStyle = color;
-  ctx.fillRect(Math.round(x), Math.round(y), Math.round(s), Math.round(s));
+  ctx.fillRect(Math.round(x), Math.round(y), size, size);
 }
 
 // rect draws a non-square pixel block (glitch slices, scan lines, star arms).
@@ -61,6 +74,41 @@ function easeOut(v) {
 
 function easeInOut(v) {
   return v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
+}
+
+// FNV-1a hash of a seed string -> uint32, then mulberry32: the same
+// deterministic pair the harness uses, so a layout RNG seeded here
+// matches the recipe's seed exactly.
+function hashSeed32(str) {
+  const s = String(str ?? "pixel-vfx-pack");
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function rng() {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Render-stable layout RNG: seeded from the render seed only, so the
+// same seed always draws the same layout on every frame.
+export function stableRng(seed) {
+  return mulberry32(hashSeed32(seed));
+}
+
+// The render seed, in precedence order: the props seed (what the user
+// asked for), the harness seed, then the recipe default.
+export function layoutSeed(o) {
+  return o.props?.seed || o.seed || "pixel-vfx-pack";
 }
 
 // Seeded points inside the frame, fixed for the whole render: the same
@@ -114,7 +162,10 @@ const effects = {
       const pt = pts[i];
       const age = clamp01(1 - ((headX - pt.x) / (w * 0.35)));
       if (pt.x > headX || age <= 0) continue;
-      px(ctx, pt.x, pt.y + Math.sin(pt.x * 0.02 + o.t * 4) * 12, pt.s * age, o.palette[Math.floor(pt.c * o.palette.length)]);
+      // The sine wobble can push a sparkle 12px past the top/bottom edge;
+      // pin it inside the frame instead of painting off-canvas.
+      const sy = Math.max(0, Math.min(h - 1, pt.y + Math.sin(pt.x * 0.02 + o.t * 4) * 12));
+      px(ctx, pt.x, sy, pt.s * age, o.palette[Math.floor(pt.c * o.palette.length)]);
     }
     px(ctx, headX - 6, headY - 6, 12, o.palette[1]);
   },
@@ -167,7 +218,8 @@ const effects = {
       const speed = 300 + pt.s * 40;
       const y = (pt.y + o.t * speed) % h;
       px(ctx, pt.x, y, pt.s, o.palette[Math.floor(pt.c * o.palette.length)]);
-      px(ctx, pt.x, y + pt.s + 2, pt.s / 2, o.palette[0]);
+      // Trail pixel below the drop — only when it stays inside the frame.
+      if (y + pt.s + 2 < h) px(ctx, pt.x, y + pt.s + 2, pt.s / 2, o.palette[0]);
     }
   },
   "pixel-rise"(ctx, o) {
@@ -175,10 +227,14 @@ const effects = {
     const pts = scatter(rng, 70, w, h);
     for (const pt of pts) {
       const speed = 120 + pt.s * 20;
-      const y = h - ((pt.y + o.t * speed) % h);
+      // y lands in (0, h]; pin the top edge so a rise starting exactly
+      // on the boundary never paints a rect fully below the frame, and
+      // pin the sideways sway inside the frame too.
+      const y = Math.max(0, Math.min(h - 1, h - ((pt.y + o.t * speed) % h)));
+      const x = Math.max(0, Math.min(w - 1, pt.x + Math.sin(o.t * 2 + pt.x) * 8));
       const fade = clamp01(1 - o.t / o.duration + 0.4);
       if (fade <= 0.05) continue;
-      px(ctx, pt.x + Math.sin(o.t * 2 + pt.x) * 8, y, pt.s * fade, o.palette[Math.floor(pt.c * o.palette.length)]);
+      px(ctx, x, y, pt.s * fade, o.palette[Math.floor(pt.c * o.palette.length)]);
     }
   },
   "confetti-burst"(ctx, o) {
@@ -208,7 +264,11 @@ const effects = {
     }
   },
   "glitch-slice"(ctx, o) {
-    const { width: w, height: h, rng } = o;
+    const { width: w, height: h } = o;
+    // Deliberate per-frame jitter: slice offsets are meant to jump
+    // every frame, so this is the one effect that reads the harness's
+    // per-frame RNG instead of the stable layout RNG.
+    const rng = o.frameRng || o.rng;
     const p = clamp01(o.t / o.duration);
     const rows = 14, rh = h / rows;
     const amp = 90 * (1 - p);
@@ -260,7 +320,8 @@ const effects = {
     const pts = scatter(rng, 60, w, h);
     for (const pt of pts) {
       const x = (pt.x + o.t * (40 + pt.s * 12)) % w;
-      const y = pt.y + Math.sin(o.t * 1.5 + pt.x * 0.01) * 10;
+      // The sideways sway can push an ember 10px past the top/bottom edge.
+      const y = Math.max(0, Math.min(h - 1, pt.y + Math.sin(o.t * 1.5 + pt.x * 0.01) * 10));
       px(ctx, x, y, pt.s, o.palette[Math.floor(pt.c * o.palette.length)]);
     }
   },
@@ -302,11 +363,18 @@ const effects = {
 };
 
 // drawEffect renders one effect. `o` carries frame, t, duration, fps,
-// width, height, rng (seeded per frame) and props. Unknown effects fall
-// back to burst-radial so a typo degrades instead of failing the render.
+// width, height, rng (seeded per frame by the harness) and props. Unknown
+// effects fall back to burst-radial so a typo degrades instead of failing
+// the render.
+//
+// Layout randomness never comes from the harness's per-frame rng: the
+// effects below draw their scatter points from a layout RNG seeded from
+// the render seed only, so particles hold their positions across frames.
+// The harness rng is passed through as `frameRng` for the one effect
+// (glitch-slice) where per-frame jitter is intentional.
 export function drawEffect(ctx, o) {
   const fn = effects[o.effect] || effects["burst-radial"];
-  fn(ctx, o);
+  fn(ctx, { ...o, rng: stableRng(layoutSeed(o)), frameRng: o.rng });
 }
 
 export function effectIds() {

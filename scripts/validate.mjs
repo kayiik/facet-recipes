@@ -62,6 +62,16 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
+// Canonical JSON: object keys sorted recursively, so equality does not
+// depend on key order in the source files.
+export function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
 export function validateRecipe(recipe, packId, packVersion) {
   const problems = [];
   const id = recipe.id || "(missing id)";
@@ -128,6 +138,13 @@ export function validatePack(pack, dir) {
         const schema = readJson(propsFile);
         if (schema.type !== "object" || typeof schema.properties !== "object") {
           problems.push(`${recipeId}: props.schema.json is not an object schema with properties`);
+        }
+        // recipe.json carries an embedded copy for `facet recipes info`
+        // and the recipes tool; if present it must match the file, or
+        // the two inspection paths will disagree.
+        if (recipe.props_schema !== undefined
+          && canonicalJson(recipe.props_schema) !== canonicalJson(schema)) {
+          problems.push(`${recipeId}: recipe.json props_schema does not match props.schema.json`);
         }
       } catch (err) {
         problems.push(`${recipeId}: props.schema.json is invalid JSON: ${err.message}`);

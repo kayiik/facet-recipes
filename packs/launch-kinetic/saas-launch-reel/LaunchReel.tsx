@@ -15,6 +15,7 @@ import {
   AbsoluteFill,
   Composition,
   interpolate,
+  registerRoot,
   spring,
   useCurrentFrame,
   useVideoConfig,
@@ -88,7 +89,8 @@ export const LaunchReel: React.FC<LaunchReelProps> = (props) => {
   const subSize = Math.round(Math.min(width, height) * 0.045);
 
   // Act 1: 0–4s product reveal. Act 2: 4–8s features. Act 3: 8–12s tagline + CTA.
-  const act1 = interpolate(seconds, [0, 4], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // Act 1 holds at full opacity and only fades out at the end of the act.
+  const act1 = interpolate(seconds, [3.4, 4], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const act2In = interpolate(seconds, [4, 4.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const act2Out = interpolate(seconds, [7.4, 8], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const act2 = act2In * act2Out;
@@ -162,3 +164,8 @@ export const SaasLaunchReelComposition = () => (
 );
 
 export default LaunchReel;
+
+// The atelier entry: facet's video_compose renders this file directly with
+// `remotion render <stagedEntry> <composition_id>`, which requires the
+// entry to register its root.
+registerRoot(SaasLaunchReelComposition);

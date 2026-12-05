@@ -11,6 +11,7 @@ import {
   AbsoluteFill,
   Composition,
   interpolate,
+  registerRoot,
   spring,
   useCurrentFrame,
   useVideoConfig,
@@ -31,7 +32,7 @@ const DEFAULT_BEATS = ["One prompt", "One render", "One reel"];
 
 export const QuickHook: React.FC<QuickHookProps> = (props) => {
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
+  const { fps, width, height, durationInFrames } = useVideoConfig();
   const hook = props.hook || "Your launch, in one reel.";
   const beats = props.beats && props.beats.length > 0 ? props.beats : DEFAULT_BEATS;
   const accent = props.accent || "#ff6b35";
@@ -40,8 +41,11 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
   const wordSize = Math.round(width * 0.11);
   const beatSize = Math.round(width * 0.055);
 
-  // Hook words: 0–2.5s. Beats: 2.5–5s. Progress bar runs the whole reel.
-  const progress = interpolate(seconds, [0, 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // Hook words: 0–2.5s. Beats: 2.5–5s. Progress bar runs the whole reel,
+  // using the real reel length (durationInFrames / fps) so it stays in
+  // sync when durationSeconds is overridden.
+  const totalSeconds = durationInFrames / fps;
+  const progress = interpolate(seconds, [0, totalSeconds], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{ background: "#101018", fontFamily: "sans-serif", overflow: "hidden" }}>
@@ -106,3 +110,8 @@ export const QuickHookComposition = () => (
 );
 
 export default QuickHook;
+
+// The atelier entry: facet's video_compose renders this file directly with
+// `remotion render <stagedEntry> <composition_id>`, which requires the
+// entry to register its root.
+registerRoot(QuickHookComposition);

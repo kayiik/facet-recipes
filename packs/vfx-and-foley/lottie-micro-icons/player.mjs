@@ -37,7 +37,10 @@ export function interpolateKeys(keys, frame) {
 }
 
 export function transformString(kf) {
-  return `translate(${kf.x.toFixed(2)} ${kf.y.toFixed(2)}) rotate(${kf.rotate.toFixed(2)} 12 12) scale(${kf.scale.toFixed(3)})`;
+  // Scale (and rotate) around the icon centre (12, 12), not the origin:
+  // scaling around (0, 0) would shift the icon diagonally during pop-in
+  // and clip past the 0 0 24 24 viewBox at overshoot.
+  return `translate(${(12 + kf.x).toFixed(2)} ${(12 + kf.y).toFixed(2)}) rotate(${kf.rotate.toFixed(2)}) scale(${kf.scale.toFixed(3)}) translate(-12 -12)`;
 }
 
 // createPlayer binds one icon to one <g> element. goToAndStop(frame)

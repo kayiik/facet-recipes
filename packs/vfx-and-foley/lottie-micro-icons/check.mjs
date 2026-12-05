@@ -71,7 +71,8 @@ describe("lottie-micro-icons checks", () => {
   it("transformString is stable for the same keyframe", () => {
     const kf = { scale: 1, rotate: 0, x: 0, y: 0, opacity: 1 };
     assert.equal(transformString(kf), transformString(kf));
-    assert.match(transformString(kf), /translate\(0\.00 0\.00\) rotate\(0\.00 12 12\) scale\(1\.000\)/);
+    // Scale pivots around the icon centre (12, 12), not the origin.
+    assert.match(transformString(kf), /translate\(12\.00 12\.00\) rotate\(0\.00\) scale\(1\.000\) translate\(-12 -12\)/);
   });
 
   it("iconById finds icons and returns null for unknown ids", () => {

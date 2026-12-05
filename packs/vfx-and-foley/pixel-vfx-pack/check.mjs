@@ -46,12 +46,23 @@ function renderCalls(effect, { frame = 0, t = 1, seed = "pixel-vfx-pack", width 
   const ctx = mockCtx();
   drawEffect(ctx, {
     effect, frame, t, duration: 4, fps: 30, width, height,
+    // The harness seeds its rng per frame; drawEffect must ignore that
+    // for layout and derive a render-stable RNG from `seed` instead.
     rng: mulberry32(hashSeed(seed, frame)),
+    seed,
     props: {},
     palette: PALETTES.warm,
   });
   return ctx.calls;
 }
+
+// The 11 effects whose particle layout comes from scatter(): their base
+// points must not move between frames — only time-driven motion may.
+const SCATTER_EFFECTS = new Set([
+  "burst-radial", "sparkle-field", "sparkle-trail", "pixel-rain",
+  "pixel-rise", "confetti-burst", "star-burst", "pixel-explosion",
+  "ember-drift", "snow-pixels", "cross-spark",
+]);
 
 describe("pixel-vfx-pack checks", () => {
   it("has exactly 20 effects with unique ids", () => {
@@ -89,6 +100,18 @@ describe("pixel-vfx-pack checks", () => {
       ]);
       if (!seedSensitive.has(id)) return;
       assert.notDeepEqual(renderCalls(id, { seed: "a" }), renderCalls(id, { seed: "b" }));
+    });
+    it(`${id}: particle layout is stable across consecutive frames`, () => {
+      if (!SCATTER_EFFECTS.has(id)) return;
+      // t=0 for both frames, so only the layout RNG can move particles.
+      // Before the fix the layout came from the harness's per-frame rng
+      // and every particle teleported at 30 Hz; now it comes from the
+      // render seed, so frame 0 and frame 1 draw identically.
+      assert.deepEqual(
+        renderCalls(id, { frame: 0, t: 0 }),
+        renderCalls(id, { frame: 1, t: 0 }),
+        `${id}: layout changed between frame 0 and frame 1`,
+      );
     });
   }
 
