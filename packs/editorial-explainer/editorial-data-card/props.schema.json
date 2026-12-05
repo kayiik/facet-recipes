@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "leftLabel": {
+      "type": "string"
+    },
+    "leftValue": {
+      "type": "number"
+    },
+    "rightLabel": {
+      "type": "string"
+    },
+    "rightValue": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "width": {
+      "type": "number",
+      "default": 1080,
+      "description": "Output width in pixels."
+    },
+    "height": {
+      "type": "number",
+      "default": 1920,
+      "description": "Output height in pixels."
+    },
+    "fps": {
+      "type": "number",
+      "default": 30,
+      "description": "Frames per second."
+    },
+    "durationSeconds": {
+      "type": "number",
+      "default": 6,
+      "description": "Total length in seconds."
+    }
+  }
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240">
+  <rect width="1200" height="240" fill="#F7F2E7"/>
+  <text x="24" y="34" font-family="ui-serif, Georgia, serif" font-size="22" font-weight="700" fill="#1F1D1A">Step Pipeline Deck — Preview Contact Sheet (9:16 / 16:9)</text>
+  <g transform="translate(24, 56)">
+    <rect width="272" height="160" rx="6" fill="#FFFDF7" stroke="#1F1D1A" stroke-width="2.5"/>
+    <rect x="14" y="14" width="96" height="20" rx="3" fill="#1F1D1A"/>
+    <rect x="14" y="48" width="244" height="72" fill="#F2EBD9" stroke="#5A534A" stroke-dasharray="6 4"/>
+    <circle cx="68" cy="84" r="16" fill="none" stroke="#D6453A" stroke-width="2.5"/>
+    <text x="14" y="144" font-family="ui-monospace, monospace" font-size="13" fill="#1F1D1A">00:00 Dashed Slots</text>
+  </g>
+  <g transform="translate(316, 56)">
+    <rect width="272" height="160" rx="6" fill="#FFFDF7" stroke="#1F1D1A" stroke-width="2.5"/>
+    <rect x="14" y="14" width="96" height="20" rx="3" fill="#1F1D1A"/>
+    <rect x="14" y="48" width="244" height="72" fill="#F2EBD9" stroke="#5A534A" stroke-dasharray="6 4"/>
+    <circle cx="110" cy="84" r="19" fill="none" stroke="#D6453A" stroke-width="2.5"/>
+    <text x="14" y="144" font-family="ui-monospace, monospace" font-size="13" fill="#1F1D1A">00:04 01.Read</text>
+  </g>
+  <g transform="translate(608, 56)">
+    <rect width="272" height="160" rx="6" fill="#FFFDF7" stroke="#1F1D1A" stroke-width="2.5"/>
+    <rect x="14" y="14" width="96" height="20" rx="3" fill="#1F1D1A"/>
+    <rect x="14" y="48" width="244" height="72" fill="#F2EBD9" stroke="#5A534A" stroke-dasharray="6 4"/>
+    <circle cx="152" cy="84" r="22" fill="none" stroke="#D6453A" stroke-width="2.5"/>
+    <text x="14" y="144" font-family="ui-monospace, monospace" font-size="13" fill="#1F1D1A">00:09 03.Chunk</text>
+  </g>
+  <g transform="translate(900, 56)">
+    <rect width="272" height="160" rx="6" fill="#FFFDF7" stroke="#1F1D1A" stroke-width="2.5"/>
+    <rect x="14" y="14" width="96" height="20" rx="3" fill="#1F1D1A"/>
+    <rect x="14" y="48" width="244" height="72" fill="#F2EBD9" stroke="#5A534A" stroke-dasharray="6 4"/>
+    <circle cx="194" cy="84" r="25" fill="none" stroke="#D6453A" stroke-width="2.5"/>
+    <text x="14" y="144" font-family="ui-monospace, monospace" font-size="13" fill="#1F1D1A">00:14 04.Index</text>
+  </g>
+</svg>

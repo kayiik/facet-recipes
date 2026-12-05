@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "cues": [
+    {
+      "id": "zoom_in",
+      "start_sec": 3.2,
+      "end_sec": 3.8,
+      "anchor_word": "vector",
+      "confidence": 1.0
+    },
+    {
+      "id": "doc_morph",
+      "start_sec": 6.4,
+      "end_sec": 7.0,
+      "anchor_word": "chunk",
+      "confidence": 1.0
+    },
+    {
+      "id": "proximity_rings",
+      "start_sec": 9.2,
+      "end_sec": 9.8,
+      "anchor_word": "neighbors",
+      "confidence": 1.0
+    },
+    {
+      "id": "stamp_slam",
+      "start_sec": 12.1,
+      "end_sec": 12.6,
+      "anchor_word": "hopeless",
+      "confidence": 1.0
+    }
+  ]
+}

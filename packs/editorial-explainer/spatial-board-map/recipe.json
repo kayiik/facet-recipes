@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "id": "spatial-board-map",
+  "pack": "editorial-explainer",
+  "version": "0.1.0",
+  "title": "Spatial Board Map",
+  "summary": "Warm cream paper board with seeded hand-inked architecture blocks, camera pan/zoom, doc-card to pin morph, proximity rings, rubber-stamp slam, and cues.json sync.",
+  "contract": "canvas-frame",
+  "entry": "src/index.mjs",
+  "tags": [
+    "editorial",
+    "explainer",
+    "rough",
+    "spatial-board",
+    "rag",
+    "cues"
+  ],
+  "shapes": [
+    "9:16",
+    "16:9"
+  ],
+  "default_fps": 30,
+  "props_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "chapter": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "stamp_text": {
+        "type": "string"
+      },
+      "caption": {
+        "type": "string"
+      },
+      "nodes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "label",
+            "x",
+            "y"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "color": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "preview": {
+    "kind": "strip",
+    "url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/packs/editorial-explainer/spatial-board-map/preview.svg",
+    "width": 1200,
+    "height": 240
+  },
+  "license": "MIT",
+  "attribution": "MIT \u2014 kayiik/facet-recipes editorial-explainer pack; inspired by rough-stuff/rough (MIT), huashu-art-motion (MIT), and ClaudeAnimationBase (MIT)."
+}

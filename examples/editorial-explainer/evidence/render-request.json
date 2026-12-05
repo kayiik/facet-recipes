@@ -1,0 +1,32 @@
+{
+  "operation": "render",
+  "recipe_dir": "/data/OpenBot/Agents/agent-4c060d5d-7c5a-4816-8e05-4868a8c4a674/facet-recipes/packs/editorial-explainer/spatial-board-map",
+  "entry": "src/index.mjs",
+  "props": {
+    "title": "Chunking for RAG",
+    "chapter": "01 \u00b7 RETRIEVAL MAP",
+    "stamp_text": "INDEXED",
+    "caption": "",
+    "nodes": [
+      { "id": "read", "label": "Read", "x": 0.24, "y": 0.34, "color": "#2B5B84" },
+      { "id": "label", "label": "Label", "x": 0.73, "y": 0.31, "color": "#3A7D5C" },
+      { "id": "chunk", "label": "Chunk", "x": 0.29, "y": 0.66, "color": "#D99B26" },
+      { "id": "index", "label": "Index", "x": 0.75, "y": 0.63, "color": "#D6453A" }
+    ]
+  },
+  "cues": [
+    { "id": "zoom_in", "start_sec": 5.628, "end_sec": 5.929, "anchor_word": "Read", "confidence": 1 },
+    { "id": "doc_morph", "start_sec": 6.77, "end_sec": 7.131, "anchor_word": "label", "confidence": 1 },
+    { "id": "proximity_rings", "start_sec": 7.672, "end_sec": 8.032, "anchor_word": "chunk", "confidence": 1 },
+    { "id": "stamp_slam", "start_sec": 8.933, "end_sec": 9.285, "anchor_word": "Index", "confidence": 1 }
+  ],
+  "duration": 18,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "seed": "rag-chunking-v2",
+  "audio_path": "final-audio.wav",
+  "output_path": "render-fixed.mp4",
+  "determinism_check": true,
+  "timeout_seconds": 600
+}

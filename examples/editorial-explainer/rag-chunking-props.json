@@ -1,0 +1,29 @@
+{
+  "chapter": "01 \u00b7 RAG CHUNKING",
+  "title": "Why Fixed Chunks Fail",
+  "stamp_text": "HOPELESS",
+  "caption": "Keep semantic sections intact before indexing.",
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Raw PDF",
+      "x": 0.26,
+      "y": 0.3,
+      "color": "#FFFDF7"
+    },
+    {
+      "id": "n2",
+      "label": "Vector DB",
+      "x": 0.74,
+      "y": 0.36,
+      "color": "#EAF1F7"
+    },
+    {
+      "id": "n3",
+      "label": "Target Answer",
+      "x": 0.5,
+      "y": 0.58,
+      "color": "#E8F4EE"
+    }
+  ]
+}
