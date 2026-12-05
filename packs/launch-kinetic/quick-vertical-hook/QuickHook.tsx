@@ -1,0 +1,108 @@
+// quick-vertical-hook — Remotion atelier recipe.
+//
+// A 9:16 one-prompt vertical reel: a kinetic hook line, word by word,
+// then three beats, then a progress bar. Text stays inside the 9:16 safe
+// zone (central 70% of the height) so platform chrome never covers it.
+// All motion from useCurrentFrame() + spring()/interpolate(); words use
+// Remotion's seeded random() for a deterministic jitter. No unseeded RNG,
+// no wall clock, no network, no web fonts.
+import React from "react";
+import {
+  AbsoluteFill,
+  Composition,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+  random,
+} from "remotion";
+
+export type QuickHookProps = {
+  hook?: string;
+  beats?: string[];
+  accent?: string;
+  width?: number;
+  height?: number;
+  fps?: number;
+  durationSeconds?: number;
+};
+
+const DEFAULT_BEATS = ["One prompt", "One render", "One reel"];
+
+export const QuickHook: React.FC<QuickHookProps> = (props) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const hook = props.hook || "Your launch, in one reel.";
+  const beats = props.beats && props.beats.length > 0 ? props.beats : DEFAULT_BEATS;
+  const accent = props.accent || "#ff6b35";
+  const seconds = frame / fps;
+  const words = hook.split(" ");
+  const wordSize = Math.round(width * 0.11);
+  const beatSize = Math.round(width * 0.055);
+
+  // Hook words: 0–2.5s. Beats: 2.5–5s. Progress bar runs the whole reel.
+  const progress = interpolate(seconds, [0, 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  return (
+    <AbsoluteFill style={{ background: "#101018", fontFamily: "sans-serif", overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.16, display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
+        {words.map((word, i) => {
+          const s = spring({ frame: frame - i * 3, fps, config: { damping: 11, stiffness: 200 } });
+          const y = interpolate(s, [0, 1], [50, 0]);
+          const jitter = (random(`quick-vertical-hook:jitter:${i}`) - 0.5) * 6;
+          return (
+            <span key={i} style={{ display: "inline-block", transform: `translateY(${y + jitter}px)`, opacity: interpolate(s, [0, 1], [0, 1]), fontSize: wordSize, fontWeight: 800, color: i === 0 ? accent : "#f8f9fa", marginRight: wordSize * 0.3 }}>
+              {word}
+            </span>
+          );
+        })}
+      </div>
+      <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.48, display: "flex", flexDirection: "column", gap: 20 }}>
+        {beats.slice(0, 3).map((beat, i) => {
+          const start = 2.5 + i * 0.8;
+          const s = spring({ frame: frame - Math.round(start * fps), fps, config: { damping: 14 } });
+          const x = interpolate(s, [0, 1], [-40, 0]);
+          const opacity = interpolate(s, [0, 1], [0, 1]);
+          return (
+            <div key={i} style={{ transform: `translateX(${x}px)`, opacity, background: "#1a1a26", borderLeft: `8px solid ${accent}`, borderRadius: 12, padding: "18px 24px", fontSize: beatSize, fontWeight: 700, color: "#dee2e6" }}>
+              {beat}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: height * 0.06, height: 10, background: "#2a2a3a" }}>
+        <div style={{ width: `${progress * 100}%`, height: 10, background: accent }} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const QuickHookComposition = () => (
+  <Composition
+    id="quick-vertical-hook"
+    component={QuickHook}
+    durationInFrames={180}
+    fps={30}
+    width={1080}
+    height={1920}
+    defaultProps={{
+      hook: "Your launch, in one reel.",
+      beats: DEFAULT_BEATS,
+      accent: "#ff6b35",
+      durationSeconds: 6,
+    }}
+    calculateMetadata={({ props }) => {
+      const p = props as QuickHookProps;
+      const fps = p.fps ?? 30;
+      const durationSeconds = p.durationSeconds ?? 6;
+      return {
+        width: p.width ?? 1080,
+        height: p.height ?? 1920,
+        fps,
+        durationInFrames: Math.round(durationSeconds * fps),
+      };
+    }}
+  />
+);
+
+export default QuickHook;

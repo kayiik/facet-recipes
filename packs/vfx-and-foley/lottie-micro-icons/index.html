@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lottie Micro Icons — seekable vector icon kit</title>
+  <script src="./assets/vendor/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; background: #101018; overflow: hidden; font-family: sans-serif; }
+    h1 { color: #f8f9fa; font-size: 56px; margin: 64px 0 0 96px; }
+    p { color: #adb5bd; font-size: 28px; margin: 12px 0 0 96px; }
+    .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px; margin: 56px 96px 0 96px; }
+    .cell { background: #1a1a26; border-radius: 24px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .cell svg { width: 110px; height: 110px; color: #4cc9f0; }
+    .cell span { color: #dee2e6; font-size: 24px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div data-composition-id="root" data-start="0" data-duration="4" data-width="1920" data-height="1080">
+    <h1>Micro icons, seekable</h1>
+    <p>Twelve vector icons driven by goToAndStop(frame) — scrub to any frame, deterministically.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+  <script type="module">
+    import { ICONS } from "./icons.mjs";
+    import { createPlayer } from "./player.mjs";
+
+    const grid = document.getElementById("grid");
+    const players = [];
+    for (const icon of ICONS) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      for (const d of icon.paths) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        if (icon.stroke) {
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "currentColor");
+          path.setAttribute("stroke-width", "2.5");
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("stroke-linejoin", "round");
+        } else {
+          path.setAttribute("fill", "currentColor");
+          path.setAttribute("fill-rule", "evenodd");
+        }
+        g.appendChild(path);
+      }
+      svg.appendChild(g);
+      cell.appendChild(svg);
+      const label = document.createElement("span");
+      label.textContent = icon.title;
+      cell.appendChild(label);
+      grid.appendChild(cell);
+      players.push(createPlayer(g, icon));
+    }
+
+    // One paused GSAP timeline drives every icon: the hyperframes renderer
+    // seeks the timeline, and each icon is offset by 1.2 frames so the
+    // grid pops in sequence. No wall clock is read anywhere.
+    const driver = { p: 0 };
+    const tl = gsap.timeline({ paused: true });
+    // HyperFrames discovers timelines from this registry — without it,
+    // the animation never plays during preview or render.
+    window.__timelines = window.__timelines || {};
+    window.__timelines["root"] = tl;
+    tl.to(driver, {
+      p: 1, duration: 4, ease: "none",
+      onUpdate() {
+        const f = driver.p * 30;
+        players.forEach((player, i) => player.goToAndStop(f - i * 1.2));
+      },
+    });
+    window.__facetSeek = (frame) => {
+      players.forEach((player, i) => player.goToAndStop(frame - i * 1.2));
+    };
+    players.forEach((player, i) => player.goToAndStop(-i * 1.2));
+  </script>
+</body>
+</html>

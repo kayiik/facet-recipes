@@ -55,3 +55,42 @@ and no proprietary fonts are used anywhere.
 
 All `recipe.mjs` files in this repository are original code written for
 kayiik/facet-recipes, licensed MIT, unless a file header says otherwise.
+
+## launch-kinetic
+
+- `saas-launch-reel` — pacing inspired by alchaincyf/huashu-motion
+  (MIT), commercial launch film pacing and beats. No huashu-motion code
+  is included.
+- `website-showcase` — technique inspired by
+  Vincentwei1021/video-shotcraft (Apache-2.0), shot recipes and
+  callout patterns. No video-shotcraft code is included.
+- `anime-ui-punch` — technique inspired by finktheartist/sakuga-vfx
+  (MIT, `core.js`, `look.mjs`), anime squash/overshoot/burst UI
+  overlays. No sakuga-vfx code is included; the heavy 500 KB baked
+  base64 toggle sprites are explicitly excluded.
+- `quick-vertical-hook` — format inspired by
+  artemnovitckii/claude-animation-skills (MIT), JSON-spec 1-prompt
+  vertical reels. No claude-animation-skills code is included.
+
+## vfx-and-foley
+
+- `procedural-foley` — technique inspired by xikhar/papercraft (MIT,
+  `assets/lib/paper-sound.js`), pure-JS procedural sound synthesis.
+  No paper-sound code is included.
+- `pixel-vfx-pack` — technique inspired by patch-gg/pixelfx (MIT,
+  `src/core/`, `src/fx/`, `tools/check.mjs`), seeded pixel VFX and
+  determinism checking. No pixelfx code is included; the Patch Pixel
+  font is explicitly excluded.
+- `lottie-micro-icons` — technique inspired by airbnb/lottie-web
+  (MIT), seekable vector animation with `goToAndStop`. No lottie-web
+  code is included; the player is an original implementation.
+
+## Runtime dependencies provided by Facet, not shipped here
+
+- GSAP (Standard "no charge" license, non-OSI) is never committed to
+  this repository. HyperFrames recipes reference
+  `./assets/vendor/gsap.min.js`, which Facet installs at `facet
+  install hyperframes` time and copies into a workspace at scaffold
+  time (see kayiik/facet#26).
+- Remotion (MIT) and React (MIT) are the host composer's dependencies;
+  Remotion recipes import them, the packs do not ship them.
