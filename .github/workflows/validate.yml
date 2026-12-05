@@ -16,11 +16,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Unit and recipe checks
-        run: node --test scripts/validate.test.mjs "packs/*/*/check.mjs"
+      - name: Recipe checks
+        run: node --test "packs/*/*/check.mjs"
       - name: Validate packs and registry
-        run: node scripts/validate.mjs
+        run: python3 scripts/validate-packs.py --index index.json
       - name: Rebuild archives and confirm the index is in sync
         run: |
-          python3 scripts/build-archives.py
+          python3 scripts/build-index.py
           git diff --exit-code -- index.json dist/

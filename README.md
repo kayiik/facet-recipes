@@ -71,9 +71,8 @@ THIRD_PARTY_NOTICES.md              # attribution + provenance for every vendore
 ## Building and verifying
 
 ```bash
-python3 scripts/validate-packs.py packs            # 7 recipes, 0 failures
-node --test scripts/validate.test.mjs "packs/*/*/check.mjs"
-node scripts/validate.mjs                          # schema, banned patterns, attribution, index
+python3 scripts/validate-packs.py packs            # 14 recipes, 0 failures
+node --test "packs/*/*/check.mjs"                  # per-recipe checks
 python3 scripts/build-index.py                     # rebuilds dist/ + index.json
 python3 scripts/validate-packs.py --index index.json
 ```
