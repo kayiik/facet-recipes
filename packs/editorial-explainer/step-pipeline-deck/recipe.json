@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "step-pipeline-deck",
+  "pack": "editorial-explainer",
+  "version": "0.1.0",
+  "title": "Step Pipeline Deck",
+  "summary": "Numbered dashed slots revealed as beat-synced illustrated step cards (Read -> Label -> Chunk -> Index) with gliding document icon and progress breadcrumb.",
+  "contract": "canvas-frame",
+  "entry": "src/index.mjs",
+  "tags": [
+    "editorial",
+    "pipeline",
+    "steps",
+    "explainer",
+    "cues"
+  ],
+  "shapes": [
+    "9:16",
+    "16:9"
+  ],
+  "default_fps": 30,
+  "props_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "label"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "preview": {
+    "kind": "strip",
+    "url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/packs/editorial-explainer/step-pipeline-deck/preview.svg",
+    "width": 1200,
+    "height": 240
+  },
+  "license": "MIT",
+  "attribution": "MIT \u2014 kayiik/facet-recipes editorial-explainer pack; inspired by rough-stuff/rough (MIT), huashu-art-motion (MIT), and ClaudeAnimationBase (MIT)."
+}

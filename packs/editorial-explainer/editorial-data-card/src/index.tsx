@@ -1,0 +1,117 @@
+import React from "react";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+export interface EditorialDataCardProps {
+  title?: string;
+  subtitle?: string;
+  leftLabel?: string;
+  leftValue?: number;
+  rightLabel?: string;
+  rightValue?: number;
+  unit?: string;
+  source?: string;
+}
+
+/**
+ * editorial-data-card (remotion)
+ *
+ * Clean Vox/Kurzgesagt-style comparison & animated data card driven purely by
+ * useCurrentFrame() with 9:16 and 16:9 safe-zone layout.
+ */
+export const EditorialDataCard: React.FC<EditorialDataCardProps> = ({
+  title = "Fixed vs. Semantic Chunking",
+  subtitle = "Top-5 Retrieval Recall (%)",
+  leftLabel = "Fixed 512-Token",
+  leftValue = 61,
+  rightLabel = "Semantic Sections",
+  rightValue = 89,
+  unit = "%",
+  source = "Benchmark fixture (MIT)",
+}) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const portrait = height > width;
+
+  const enter = spring({ frame, fps, config: { damping: 18, stiffness: 140 } });
+  const barProgress = interpolate(frame, [Math.round(fps * 0.4), Math.round(fps * 1.6)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const maxVal = Math.max(leftValue, rightValue, 1);
+  const safeTop = portrait ? Math.round(height * 0.09) : Math.round(height * 0.08);
+  const safeBottom = portrait ? Math.round(height * 0.2) : Math.round(height * 0.12);
+  const safeSide = portrait ? Math.round(width * 0.11) : Math.round(width * 0.07);
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: "#F7F2E7",
+        color: "#1F1D1A",
+        padding: `${safeTop}px ${safeSide}px ${safeBottom}px ${safeSide}px`,
+        fontFamily: "ui-sans-serif, system-ui, sans-serif",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+      }}
+    >
+      <div style={{ opacity: enter, transform: `translateY(${(1 - enter) * 20}px)` }}>
+        <div
+          style={{
+            display: "inline-block",
+            backgroundColor: "#1F1D1A",
+            color: "#F7F2E7",
+            padding: "6px 14px",
+            fontSize: portrait ? 22 : 18,
+            fontWeight: 700,
+            letterSpacing: "0.06em",
+            marginBottom: 16,
+          }}
+        >
+          EDITORIAL COMPARISON
+        </div>
+        <h1 style={{ fontSize: portrait ? 54 : 46, margin: 0, fontFamily: "ui-serif, Georgia, serif" }}>
+          {title}
+        </h1>
+        <p style={{ fontSize: portrait ? 28 : 24, color: "#5A534A", marginTop: 10 }}>{subtitle}</p>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: portrait ? "column" : "row", gap: 36, alignItems: "stretch" }}>
+        {[
+          { label: leftLabel, val: leftValue, color: "#8C8477" },
+          { label: rightLabel, val: rightValue, color: "#D6453A" },
+        ].map((item) => {
+          const pct = Math.round((item.val / maxVal) * 100 * barProgress);
+          const shown = Math.round(item.val * barProgress);
+          return (
+            <div
+              key={item.label}
+              style={{
+                flex: 1,
+                backgroundColor: "#FFFDF7",
+                border: "3px solid #1F1D1A",
+                padding: 28,
+                display: "flex",
+                flexDirection: "column",
+                gap: 16,
+              }}
+            >
+              <div style={{ fontSize: portrait ? 30 : 24, fontWeight: 700 }}>{item.label}</div>
+              <div style={{ fontSize: portrait ? 68 : 56, fontWeight: 900, color: item.color }}>
+                {shown}
+                {unit}
+              </div>
+              <div style={{ height: 26, backgroundColor: "#E6DEC8", width: "100%" }}>
+                <div style={{ height: "100%", width: `${pct}%`, backgroundColor: item.color }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ fontSize: portrait ? 22 : 18, color: "#6B6257" }}>{source}</div>
+    </AbsoluteFill>
+  );
+};
+
+export default EditorialDataCard;

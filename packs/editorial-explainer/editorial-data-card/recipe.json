@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "editorial-data-card",
+  "pack": "editorial-explainer",
+  "version": "0.1.0",
+  "title": "Editorial Data Card",
+  "summary": "Clean Vox/Kurzgesagt-style Remotion comparison and animated data card driven by useCurrentFrame() across 9:16 and 16:9.",
+  "contract": "remotion",
+  "entry": "src/index.tsx",
+  "tags": [
+    "editorial",
+    "data",
+    "comparison",
+    "vox",
+    "remotion"
+  ],
+  "shapes": [
+    "9:16",
+    "16:9"
+  ],
+  "default_fps": 30,
+  "props_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "subtitle": {
+        "type": "string"
+      },
+      "leftLabel": {
+        "type": "string"
+      },
+      "leftValue": {
+        "type": "number"
+      },
+      "rightLabel": {
+        "type": "string"
+      },
+      "rightValue": {
+        "type": "number"
+      },
+      "unit": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      }
+    }
+  },
+  "preview": {
+    "kind": "strip",
+    "url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/packs/editorial-explainer/editorial-data-card/preview.svg",
+    "width": 1200,
+    "height": 240
+  },
+  "license": "MIT",
+  "attribution": "MIT \u2014 kayiik/facet-recipes editorial-explainer pack; inspired by rough-stuff/rough (MIT), huashu-art-motion (MIT), and ClaudeAnimationBase (MIT)."
+}

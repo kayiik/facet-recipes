@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "leftLabel": {
+      "type": "string"
+    },
+    "leftValue": {
+      "type": "number"
+    },
+    "rightLabel": {
+      "type": "string"
+    },
+    "rightValue": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    }
+  }
+}

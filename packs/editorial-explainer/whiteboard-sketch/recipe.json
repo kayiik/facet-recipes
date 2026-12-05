@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "id": "whiteboard-sketch",
+  "pack": "editorial-explainer",
+  "version": "0.1.0",
+  "title": "Whiteboard Sketch",
+  "summary": "Progressive stroke-drawn whiteboard diagram with anchored leader callouts synced to narration cues across 9:16 and 16:9.",
+  "contract": "canvas-frame",
+  "entry": "src/index.mjs",
+  "tags": [
+    "editorial",
+    "whiteboard",
+    "diagram",
+    "sketch",
+    "cues"
+  ],
+  "shapes": [
+    "9:16",
+    "16:9"
+  ],
+  "default_fps": 30,
+  "props_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "callouts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "label",
+            "x",
+            "y"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "color": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "preview": {
+    "kind": "strip",
+    "url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/packs/editorial-explainer/whiteboard-sketch/preview.svg",
+    "width": 1200,
+    "height": 240
+  },
+  "license": "MIT",
+  "attribution": "MIT \u2014 kayiik/facet-recipes editorial-explainer pack; inspired by rough-stuff/rough (MIT), huashu-art-motion (MIT), and ClaudeAnimationBase (MIT)."
+}
