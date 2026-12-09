@@ -10,16 +10,16 @@
     .browser { width: 78%; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6); transform-origin: 50% 40%; }
     .chrome { background: #e9ecef; padding: 14px 20px; display: flex; gap: 10px; align-items: center; }
     .dot { width: 16px; height: 16px; border-radius: 50%; }
-    .url { margin-left: 16px; background: #ffffff; border-radius: 999px; padding: 8px 20px; font-size: 20px; color: #495057; flex: 1; }
+    .url { margin-left: 16px; background: #ffffff; border-radius: 999px; padding: 8px 20px; font-size: 28px; color: #495057; flex: 1; }
     .page { padding: 48px 56px 56px 56px; color: #212529; }
     .hero { font-size: 64px; font-weight: 800; line-height: 1.1; }
     .hero em { color: #4361ee; font-style: normal; }
     .sub { font-size: 28px; color: #495057; margin-top: 16px; }
-    .cta { display: inline-block; margin-top: 28px; background: #4361ee; color: #fff; font-size: 26px; font-weight: 700; border-radius: 999px; padding: 16px 36px; }
+    .cta { display: inline-block; margin-top: 28px; background: #4361ee; color: #fff; font-size: 28px; font-weight: 700; border-radius: 999px; padding: 16px 36px; }
     .cards { display: flex; gap: 24px; margin-top: 40px; }
-    .card { flex: 1; background: #f1f3f5; border-radius: 12px; padding: 24px; font-size: 22px; font-weight: 700; }
-    .card small { display: block; font-weight: 400; color: #495057; margin-top: 8px; font-size: 19px; }
-    .callout { position: absolute; background: #ffd166; color: #212529; font-size: 24px; font-weight: 700; border-radius: 999px; padding: 12px 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); white-space: nowrap; }
+    .card { flex: 1; background: #f1f3f5; border-radius: 12px; padding: 24px; font-size: 28px; font-weight: 700; }
+    .card small { display: block; font-weight: 400; color: #495057; margin-top: 8px; font-size: 28px; }
+    .callout { position: absolute; background: #ffd166; color: #212529; font-size: 28px; font-weight: 700; border-radius: 999px; padding: 12px 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); white-space: nowrap; }
     .callout::after { content: ""; position: absolute; left: 50%; bottom: -12px; margin-left: -12px; border: 12px solid transparent; border-top-color: #ffd166; border-bottom: 0; }
   </style>
 </head>
@@ -46,7 +46,7 @@
       </div>
     </div>
     <div class="callout" id="callout-1" style="left: 22%; top: 12%;">Hero, in focus</div>
-    <div class="callout" id="callout-2" style="left: 58%; top: 70%;">One clear CTA</div>
+    <div class="callout" id="callout-2" style="left: 58%; top: 74%;">One clear CTA</div>
     <div class="callout" id="callout-3" style="left: 30%; top: 82%;">Three proof points</div>
   </div>
   <script>
@@ -65,7 +65,10 @@
     tl.to("#browser", { scale: 1, duration: 0.8, ease: "power2.inOut" }, 4.4);
     tl.from("#callout-1", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 5.4);
     tl.from("#callout-2", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 6.2);
-    tl.from("#callout-3", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 7);
+    // Callout-3 pops at 6.5s (was 7.0s): its 0.5s scale-in ends at 7.0s,
+    // leaving 1.0s readable in the 8.0s film — the 0.9s the three-word
+    // "Three proof points" needs. At 7.0s it had only 0.5s.
+    tl.from("#callout-3", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 6.5);
   </script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+Narration for the demo film, synthesised offline with Piper 1.8.0
+voice en_US-lessac-medium (rhasspy/piper-voices v1.0.0).
+Regenerate from the pack root:
+  PIPER_BIN=<path/to/piper> PIPER_VOICE=<path/to/en_US-lessac-medium>
+  python3 build-narration.py
+Facet installs both: `facet install piper` (voice beside the venv
+under runtime/dependencies/voices/).
+
+[0.0s] Ship your launch in one reel. Hero in focus. One clear call to action. Three proof points.

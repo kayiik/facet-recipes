@@ -53,4 +53,49 @@ describe("saas-launch-reel checks", () => {
     assert.doesNotMatch(tsx, /@remotion\/google-fonts/);
     assert.doesNotMatch(tsx, /fonts\.googleapis/);
   });
+  it("frame 0 is the poster: letters visible at full opacity (0.1.2)", () => {
+    // Letters settle upward from a 40px offset instead of fading in
+    // from opacity 0, which left frame 0 blank (99.7% uniform).
+    assert.match(tsx, /const opacity = 1;/);
+    assert.doesNotMatch(tsx, /const opacity = interpolate\(s, \[0, 1\], \[0, 1\]\)/);
+  });
+  it("the stage is a spotlight, not a flat field (0.1.2)", () => {
+    // Letters + subline cover ~4% of the frame; on a flat #101018
+    // stage frame 0 would still measure ~96% one colour. The radial
+    // glow makes it a real poster, and it pans 42%->58% across the
+    // film (monotonic, so the holds never freeze — see the particle
+    // test below).
+    assert.match(tsx, /radial-gradient\(1200px 800px at \$\{glowX\}% 42%, #1e1e33 0%, #101018 75%\)/);
+    assert.match(tsx, /glowX = 42 \+ \(frame \/ durationInFrames\) \* 16/);
+  });
+  it("ships Piper narration covering the 12s film (0.1.2)", () => {
+    assert.ok(Math.abs(wavSeconds(path.join(dir, "assets", "narration.wav")) - 12) < 0.05);
+  });
+  it("the particle field keeps the holds alive (0.1.2)", () => {
+    // Freezedetect compares each frame against the last non-frozen
+    // reference frame, so oscillating dots keep returning to near the
+    // reference and the holds still freeze; the field must fall
+    // monotonically (embers) while the spotlight pans. Do not tune
+    // this back to a sway without re-running freezedetect on a render.
+    assert.match(tsx, /Array\.from\(\{ length: 160 \}/);
+    assert.match(tsx, /\(y0 \+ frame \* speed\) % height/);
+    assert.match(tsx, /glowX = 42 \+ \(frame \/ durationInFrames\) \* 16/);
+  });
 });
+
+// Duration from the RIFF header, scanning chunks: ffmpeg writes a LIST
+// chunk between fmt and data, so the data size is not at a fixed offset.
+function wavSeconds(p) {
+  const b = fs.readFileSync(p);
+  assert.equal(b.toString("ascii", 0, 4), "RIFF");
+  assert.equal(b.toString("ascii", 8, 12), "WAVE");
+  const byteRate = b.readUInt32LE(28);
+  let o = 12;
+  while (o + 8 <= b.length) {
+    const id = b.toString("ascii", o, o + 4);
+    const size = b.readUInt32LE(o + 4);
+    if (id === "data") return size / byteRate;
+    o += 8 + size + (size % 2);
+  }
+  throw new Error("no data chunk in " + p);
+}

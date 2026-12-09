@@ -52,4 +52,35 @@ describe("quick-vertical-hook checks", () => {
     assert.doesNotMatch(tsx, /@remotion\/google-fonts/);
     assert.doesNotMatch(tsx, /fonts\.googleapis/);
   });
+  it("frame 0 is the poster: hook words visible at full opacity (0.1.2)", () => {
+    // Words settle upward from a 50px offset instead of fading in from
+    // opacity 0, which left frame 0 blank (99.3% uniform).
+    assert.match(tsx, /opacity: 1, fontSize: wordSize/);
+    assert.doesNotMatch(tsx, /opacity: interpolate\(s, \[0, 1\], \[0, 1\]\)/);
+  });
+  it("the stage is a spotlight, not a flat field (0.1.2)", () => {
+    // The words cover only ~4% of the tall 9:16 frame; on a flat
+    // #101018 stage frame 0 still measured 96.1% one colour.
+    assert.match(tsx, /radial-gradient\(700px 1000px at 50% 28%, #1e1e33 0%, #101018 75%\)/);
+  });
+  it("ships Piper narration covering the 6s film (0.1.2)", () => {
+    assert.ok(Math.abs(wavSeconds(path.join(dir, "assets", "narration.wav")) - 6) < 0.05);
+  });
 });
+
+// Duration from the RIFF header, scanning chunks: ffmpeg writes a LIST
+// chunk between fmt and data, so the data size is not at a fixed offset.
+function wavSeconds(p) {
+  const b = fs.readFileSync(p);
+  assert.equal(b.toString("ascii", 0, 4), "RIFF");
+  assert.equal(b.toString("ascii", 8, 12), "WAVE");
+  const byteRate = b.readUInt32LE(28);
+  let o = 12;
+  while (o + 8 <= b.length) {
+    const id = b.toString("ascii", o, o + 4);
+    const size = b.readUInt32LE(o + 4);
+    if (id === "data") return size / byteRate;
+    o += 8 + size + (size % 2);
+  }
+  throw new Error("no data chunk in " + p);
+}

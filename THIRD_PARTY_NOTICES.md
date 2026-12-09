@@ -61,6 +61,47 @@ and no proprietary fonts are used anywhere.
 - License: MIT (declared in the zdog package.json and in the file header;
   the npm package ships no separate LICENSE file).
 
+## Generated narration audio (synthesised speech — the voice model itself is NOT shipped)
+
+### Narration WAVs in `launch-kinetic` — synthesised with Piper 1.8.0, voice en_US-lessac-medium
+- Used by: all four `launch-kinetic` recipes (`assets/narration.wav`
+  beside each recipe's `assets/narration.txt`, which records the script
+  and the segment timings). The WAVs are mixed into the demo films at
+  demo-production time (see the pack README); the renderers themselves
+  produce video only (HyperFrames) or a silent track (Remotion), so the
+  narration is what makes the demos pass the objective loudness gate.
+- Tool: Piper 1.8.0 (MIT, https://github.com/rhasspy/piper) — the
+  offline narrator Facet itself installs (`facet install piper`).
+- Voice: en_US-lessac-medium from rhasspy/piper-voices v1.0.0
+  (https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/lessac/medium/),
+  the exact voice Facet pins. The voice model (`.onnx`, SHA-256
+  `5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f`)
+  is NOT redistributed here — only the short generated WAVs below.
+- Dataset provenance, recorded honestly: the voice was trained on the
+  Blizzard 2013 Lessac dataset (Voice Factory audio book recordings,
+  Lessac Technologies data), distributed by CSTR Edinburgh under a
+  research licence
+  (https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html).
+  The WAVs here are a few seconds of synthesised speech of original
+  demo scripts, not the dataset, and the voice model is fetched from
+  the piper-voices release at regeneration time, never committed.
+- Regeneration: `python3 packs/launch-kinetic/build-narration.py`
+  with `PIPER_BIN`/`PIPER_VOICE` pointing at a Piper install
+  (Facet: `facet install piper`). Re-synthesis is text- and
+  voice-deterministic but not byte-deterministic — Piper segment
+  durations vary by ~0.1s run to run — so a regenerated WAV may differ
+  in bytes (and SHA-256) while carrying the same words; the assembled
+  track is always padded to exactly the demo duration.
+- File SHA-256 (this commit):
+  - `anime-ui-punch/assets/narration.wav`:
+    `144248e0980866288dd9ee7c8594c703454d78bd65499847ec83264292a73c55`
+  - `website-showcase/assets/narration.wav`:
+    `d3630588285c216060ad012354b11a9dd6b80a4d0ef16a81d37ad3f231b9a330`
+  - `saas-launch-reel/assets/narration.wav`:
+    `e29b3b0c30b83412d126307670e1cca895d85c3ec7e0fb73d62d19dd892905e3`
+  - `quick-vertical-hook/assets/narration.wav`:
+    `b80acbcf2d9c0e1a64885b88ba5095a4eea7f04a6e0c2cc3a5af2d41dcf4a007`
+
 ## Style references (inspiration only — no source copied)
 
 - `alexgreensh/anidoodle` (Apache-2.0) — deterministic watercolour,

@@ -45,4 +45,44 @@ describe("website-showcase checks", () => {
   it("three callouts are anchored in the page", () => {
     assert.equal((html.match(/id="callout-\d"/g) || []).length, 3);
   });
+  it("all text meets the 28px-at-1080p floor (0.1.2)", () => {
+    // The objective layout gate fails any text block under 28px at
+    // 1080p; 0.1.1 had the URL at 20, CTA at 26, cards at 22/19 and
+    // callouts at 24.
+    const sizes = [...html.matchAll(/font-size: (\d+)px/g)].map((m) => Number(m[1]));
+    assert.ok(sizes.length >= 6, `expected text sizes, got ${sizes}`);
+    assert.ok(Math.min(...sizes) >= 28, `smallest text ${Math.min(...sizes)}px < 28px`);
+  });
+  it("callout-3 pops early enough to be readable for 1.0s (0.1.2)", () => {
+    // 0.5s scale-in ending at 7.0s leaves 1.0s readable in the 8s film;
+    // the three-word callout needs 0.9s. At 7.0s it had only 0.5s.
+    assert.match(html, /from\("#callout-3", \{ scale: 0, duration: 0\.5, ease: "back\.out\(2\)" \}, 6\.5\)/);
+  });
+  it("callout-2 sits clear of card-3's text (0.1.2)", () => {
+    // At top 70% the callout-2 glyphs overlapped card-3's small print
+    // by 100x6px on the rendered final frame (the 0.1.1 1px overlap,
+    // grown by the 28px fonts). At 74% its text starts at y818,
+    // 38px below the card text's bottom edge (y780).
+    assert.match(html, /id="callout-2" style="left: 58%; top: 74%;"/);
+  });
+  it("ships Piper narration covering the 8s film (0.1.2)", () => {
+    assert.ok(Math.abs(wavSeconds(path.join(dir, "assets", "narration.wav")) - 8) < 0.05);
+  });
 });
+
+// Duration from the RIFF header, scanning chunks: ffmpeg writes a LIST
+// chunk between fmt and data, so the data size is not at a fixed offset.
+function wavSeconds(p) {
+  const b = fs.readFileSync(p);
+  assert.equal(b.toString("ascii", 0, 4), "RIFF");
+  assert.equal(b.toString("ascii", 8, 12), "WAVE");
+  const byteRate = b.readUInt32LE(28);
+  let o = 12;
+  while (o + 8 <= b.length) {
+    const id = b.toString("ascii", o, o + 4);
+    const size = b.readUInt32LE(o + 4);
+    if (id === "data") return size / byteRate;
+    o += 8 + size + (size % 2);
+  }
+  throw new Error("no data chunk in " + p);
+}
