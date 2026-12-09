@@ -262,18 +262,18 @@
     },
     {
       "id": "launch-kinetic",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "title": "Launch Kinetic",
       "summary": "Product launch promos, kinetic typography, anime UI punch and 9:16 hooks \u2014 SaaS launch reels, webpage showcases, and one-prompt vertical reels.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/launch-kinetic-0.1.0.zip",
-      "sha256": "74a0b3a2078d55f94d3736f4637393e43e6025881c9de7b135cf7d57f4d1c387",
-      "size_bytes": 22353,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/launch-kinetic-0.1.1.zip",
+      "sha256": "7750affdbf5a7f893c20e033bb28775360f6fa918b246d4ea7ce3739c1b884ef",
+      "size_bytes": 79203,
       "license": "MIT",
       "recipes": [
         {
           "id": "anime-ui-punch",
           "pack": "launch-kinetic",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "title": "Anime UI Punch",
           "summary": "Anime UI punch: squash-and-overshoot impact card with radial burst lines, smoke puffs, screen shake and flash \u2014 sakuga-style, offline GSAP, deterministic.",
           "contract": "hyperframes",
@@ -295,7 +295,7 @@
         {
           "id": "quick-vertical-hook",
           "pack": "launch-kinetic",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "title": "Quick Vertical Hook",
           "summary": "One-prompt JSON-spec 9:16 reel: a kinetic hook line word by word, three beats, and a progress bar \u2014 all inside the 9:16 safe zone, Remotion atelier, deterministic.",
           "contract": "remotion",
@@ -316,7 +316,7 @@
         {
           "id": "saas-launch-reel",
           "pack": "launch-kinetic",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "title": "SaaS Launch Reel",
           "summary": "Three-act SaaS launch reel with kinetic typography: product name letters spring in, three feature cards slide up, tagline and CTA land \u2014 Remotion atelier, deterministic.",
           "contract": "remotion",
@@ -337,7 +337,7 @@
         {
           "id": "website-showcase",
           "pack": "launch-kinetic",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "title": "Website Showcase",
           "summary": "Captured UI zoom with anchored callouts: a browser mock settles in, the camera zooms into the hero, and three callouts pop in sequence \u2014 offline GSAP, deterministic.",
           "contract": "hyperframes",
