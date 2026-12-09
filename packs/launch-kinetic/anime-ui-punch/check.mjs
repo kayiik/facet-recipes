@@ -48,4 +48,35 @@ describe("anime-ui-punch checks", () => {
     }
     assert.equal((html.match(/<i style="transform: rotate\(\d+deg\)"><\/i>/g) || []).length, 12);
   });
+  it("the flash fires on the impact, not on frame 0 (0.1.2)", () => {
+    // immediateRender:false keeps the flash at its CSS opacity 0 until
+    // 0.35s; at frame 0 the card is visible on the dark stage instead of
+    // a 0.9-white flash that measured 96.3% uniform (dead-air false +).
+    assert.match(html, /fromTo\("#flash", \{ opacity: 0\.9 \}, \{ opacity: 0, duration: 0\.4, ease: "power2\.out", immediateRender: false \}, 0\.35\)/);
+  });
+  it("the stage is a spotlight, not a flat field (0.1.2)", () => {
+    // Frame 0 (card at scale 0.6) still measured 95.7% one colour on a
+    // flat #101018 stage; the radial glow makes it a real poster.
+    assert.match(html, /radial-gradient\(900px 620px at 50% 50%, #232338 0%, #101018 72%\)/);
+  });
+  it("ships Piper narration covering the 3s film (0.1.2)", () => {
+    assert.ok(Math.abs(wavSeconds(path.join(dir, "assets", "narration.wav")) - 3) < 0.05);
+  });
 });
+
+// Duration from the RIFF header, scanning chunks: ffmpeg writes a LIST
+// chunk between fmt and data, so the data size is not at a fixed offset.
+function wavSeconds(p) {
+  const b = fs.readFileSync(p);
+  assert.equal(b.toString("ascii", 0, 4), "RIFF");
+  assert.equal(b.toString("ascii", 8, 12), "WAVE");
+  const byteRate = b.readUInt32LE(28);
+  let o = 12;
+  while (o + 8 <= b.length) {
+    const id = b.toString("ascii", o, o + 4);
+    const size = b.readUInt32LE(o + 4);
+    if (id === "data") return size / byteRate;
+    o += 8 + size + (size % 2);
+  }
+  throw new Error("no data chunk in " + p);
+}

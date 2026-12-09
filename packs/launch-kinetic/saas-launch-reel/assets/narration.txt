@@ -1,0 +1,11 @@
+Narration for the demo film, synthesised offline with Piper 1.8.0
+voice en_US-lessac-medium (rhasspy/piper-voices v1.0.0).
+Regenerate from the pack root:
+  PIPER_BIN=<path/to/piper> PIPER_VOICE=<path/to/en_US-lessac-medium>
+  python3 build-narration.py
+Facet installs both: `facet install piper` (voice beside the venv
+under runtime/dependencies/voices/).
+
+[0.2s] Facet. Video, composed by agents.
+[4.1s] Deterministic renders. Offline by default. Agent-first tools.
+[8.5s] Video, composed by agents. Try Facet.

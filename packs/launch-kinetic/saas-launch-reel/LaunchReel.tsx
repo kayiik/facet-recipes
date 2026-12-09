@@ -48,7 +48,10 @@ function Letters({ text, frame, fps, delay, size, color }: {
       {text.split("").map((ch, i) => {
         const s = spring({ frame: frame - delay - i * 2, fps, config: { damping: 12, stiffness: 180 } });
         const y = interpolate(s, [0, 1], [40, 0]);
-        const opacity = interpolate(s, [0, 1], [0, 1]);
+        // Frame 0 is the poster: letters are visible at full opacity and
+        // settle upward from a 40px offset, instead of fading in from
+        // opacity 0 (which left frame 0 blank — 99.7% uniform).
+        const opacity = 1;
         return (
           <span key={i} style={{ display: "inline-block", transform: `translateY(${y}px)`, opacity, fontSize: size, fontWeight: 800, color, fontFamily: "sans-serif" }}>
             {ch === " " ? "\u00a0" : ch}
@@ -60,12 +63,26 @@ function Letters({ text, frame, fps, delay, size, color }: {
 }
 
 function Particles({ seed, width, height, frame }: { seed: string; width: number; height: number; frame: number }) {
-  const dots = Array.from({ length: 48 }, (_, i) => {
+  // The particle field is the film's ambient motion, and it must be
+  // MONOTONIC, not oscillating: freezedetect compares each frame
+  // against the last non-frozen reference frame, so dots that sway
+  // back and forth keep returning to near the reference and the
+  // acts' holds still read as frozen (2.6s in act 1, 3.3s in act 3
+  // with the old sin() drift). These dots FALL like embers — steady
+  // downward drift at 0.8–2.0px/frame, wrapping with an edge fade so
+  // no dot ever pops in or out — plus a slow spotlight pan, so the
+  // frame keeps moving away from its reference and the freeze clock
+  // resets every few frames. All motion is seeded/frame-derived, so
+  // renders stay deterministic.
+  const dots = Array.from({ length: 160 }, (_, i) => {
     const x = random(`${seed}:x:${i}`) * width;
-    const y = random(`${seed}:y:${i}`) * height;
-    const r = 2 + random(`${seed}:r:${i}`) * 5;
-    const drift = Math.sin(frame / 30 + i) * 12;
-    return { x, y: y + drift, r, o: 0.12 + random(`${seed}:o:${i}`) * 0.2 };
+    const y0 = random(`${seed}:y:${i}`) * height;
+    const r = 3 + random(`${seed}:r:${i}`) * 6;
+    const speed = 0.8 + random(`${seed}:v:${i}`) * 1.2;
+    const y = (y0 + frame * speed) % height;
+    const edge = Math.min(y, height - y, 48) / 48;
+    const sway = Math.sin(frame / 30 + i) * 6;
+    return { x: x + sway, y, r, o: (0.2 + random(`${seed}:o:${i}`) * 0.3) * edge };
   });
   return (
     <AbsoluteFill>
@@ -97,13 +114,20 @@ export const LaunchReel: React.FC<LaunchReelProps> = (props) => {
   const act3 = interpolate(seconds, [8, 8.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   void durationInFrames;
 
+  // The spotlight pans slowly left-to-right across the film (42% to
+  // 58%) — monotonic, like the falling particles, so the frame keeps
+  // moving away from freezedetect's reference frame through the holds.
+  const glowX = 42 + (frame / durationInFrames) * 16;
   return (
-    <AbsoluteFill style={{ background: "#101018", fontFamily: "sans-serif", overflow: "hidden" }}>
+    // Spotlight stage: a radial glow behind the title, not a flat field —
+    // so frame 0 (letters settling from a 40px offset) is a real poster,
+    // not 95%+ one colour, which the dead-air gate reads as blank.
+    <AbsoluteFill style={{ background: `radial-gradient(1200px 800px at ${glowX}% 42%, #1e1e33 0%, #101018 75%)`, fontFamily: "sans-serif", overflow: "hidden" }}>
       <Particles seed="saas-launch-reel" width={width} height={height} frame={frame} />
       {act1 > 0 && (
         <AbsoluteFill style={{ opacity: act1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
           <Letters text={product} frame={frame} fps={fps} delay={6} size={titleSize} color="#f8f9fa" />
-          <div style={{ marginTop: 24, fontSize: subSize, color: accent, opacity: interpolate(frame, [18, 36], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+          <div style={{ marginTop: 24, fontSize: subSize, color: accent, opacity: 1 }}>
             Launch film
           </div>
         </AbsoluteFill>

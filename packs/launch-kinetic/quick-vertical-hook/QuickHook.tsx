@@ -48,14 +48,21 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
   const progress = interpolate(seconds, [0, totalSeconds], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
-    <AbsoluteFill style={{ background: "#101018", fontFamily: "sans-serif", overflow: "hidden" }}>
+    // Spotlight stage: a radial glow behind the hook, not a flat field —
+    // so frame 0 (words settling from a 50px offset) is a real poster,
+    // not 95%+ one colour, which the dead-air gate reads as blank.
+    // The words cover only ~4% of the tall 9:16 frame.
+    <AbsoluteFill style={{ background: "radial-gradient(700px 1000px at 50% 28%, #1e1e33 0%, #101018 75%)", fontFamily: "sans-serif", overflow: "hidden" }}>
       <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.16, display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
         {words.map((word, i) => {
           const s = spring({ frame: frame - i * 3, fps, config: { damping: 11, stiffness: 200 } });
           const y = interpolate(s, [0, 1], [50, 0]);
           const jitter = (random(`quick-vertical-hook:jitter:${i}`) - 0.5) * 6;
+          // Frame 0 is the poster: words are visible at full opacity and
+          // settle upward from a 50px offset, instead of fading in from
+          // opacity 0 (which left frame 0 blank — 99.3% uniform).
           return (
-            <span key={i} style={{ display: "inline-block", transform: `translateY(${y + jitter}px)`, opacity: interpolate(s, [0, 1], [0, 1]), fontSize: wordSize, fontWeight: 800, color: i === 0 ? accent : "#f8f9fa", marginRight: wordSize * 0.3 }}>
+            <span key={i} style={{ display: "inline-block", transform: `translateY(${y + jitter}px)`, opacity: 1, fontSize: wordSize, fontWeight: 800, color: i === 0 ? accent : "#f8f9fa", marginRight: wordSize * 0.3 }}>
               {word}
             </span>
           );
