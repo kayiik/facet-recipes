@@ -2,7 +2,10 @@
 
 Attribution for the libraries and style references used by the packs in
 this repository. All ported or vendored material is MIT or Apache-2.0,
-per the Facet Program Roadmap (`kayiik/facet#17`). No demo-only mascots
+per the Facet Program Roadmap (`kayiik/facet#17`) — with ONE approved
+exception: GSAP 3.14.2, vendored under its actual GreenSock Standard
+"no charge" license (non-OSI), approved by the repo owner on 2026-12-08
+for this one file only (see the GSAP entry below). No demo-only mascots
 and no proprietary fonts are used anywhere.
 
 ## Vendored libraries (source included in the packs)
@@ -25,6 +28,30 @@ and no proprietary fonts are used anywhere.
   recipe seeds `Math.random` from the recipe seed before importing
   Three.js (documented in the recipe header), so output stays
   deterministic — verified by the runner's two-pass determinism check.
+
+### GSAP 3.14.2 — GreenSock Standard "no charge" license (non-OSI)
+- Used by: `launch-kinetic/anime-ui-punch` and
+  `launch-kinetic/website-showcase` (`assets/vendor/gsap.min.js`,
+  unmodified)
+- Project: https://gsap.com / https://github.com/greensock/GSAP
+- Source: the pinned HyperFrames CLI install
+  (`gsap@3.14.2`, `node_modules/gsap/dist/gsap.min.js`); also
+  https://registry.npmjs.org/gsap/-/gsap-3.14.2.tgz
+- File SHA-256 (both copies identical):
+  `c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280`
+- License: GreenSock Standard "no charge" license — NOT MIT, NOT OSI.
+  The file header states `Subject to the terms at
+  https://gsap.com/standard-license`; the full license text is at
+  https://gsap.com/standard-license. No separate LICENSE file is shipped
+  in the package.
+- Approved exception: the standing rule (no non-OSI vendor source in
+  this repository) is overridden for THIS ONE FILE ONLY by explicit
+  owner approval on 2026-12-08 (kayiik/facet-recipes#4, Option 2).
+  The file is recorded here under its actual license, never as MIT,
+  and the exception does not extend to any other file or library.
+  It is vendored because the HyperFrames recipes reference
+  `./assets/vendor/gsap.min.js` and the pack archive must supply it
+  for offline `validate`/`render` to pass (see kayiik/facet-recipes#4).
 
 ### Zdog v1.1.3 — MIT
 - Used by: `diorama-3d/zdog-pseudo3d-diagram` (`zdog.dist.min.js`, unmodified)
@@ -87,10 +114,13 @@ kayiik/facet-recipes, licensed MIT, unless a file header says otherwise.
 
 ## Runtime dependencies provided by Facet, not shipped here
 
-- GSAP (Standard "no charge" license, non-OSI) is never committed to
-  this repository. HyperFrames recipes reference
-  `./assets/vendor/gsap.min.js`, which Facet installs at `facet
-  install hyperframes` time and copies into a workspace at scaffold
-  time (see kayiik/facet#26).
+- GSAP (GreenSock Standard "no charge" license, non-OSI) is vendored
+  in `launch-kinetic` only, under the approved exception recorded in
+  the GSAP entry above (owner approval 2026-12-08, kayiik/facet-recipes#4).
+  Before that approval it was never committed to this repository; the
+  exception covers `assets/vendor/gsap.min.js` in `anime-ui-punch`
+  and `website-showcase` and nothing else. Facet installs GSAP at
+  `facet install hyperframes` time and copies it into a workspace at
+  scaffold time (see kayiik/facet#26).
 - Remotion (MIT) and React (MIT) are the host composer's dependencies;
   Remotion recipes import them, the packs do not ship them.
