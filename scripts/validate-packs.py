@@ -86,6 +86,12 @@ def check_recipe(recipe_path, pack_id, pack_version):
             fail(f"{label}: entry does not export meta")
         if "renderFrame" not in src:
             fail(f"{label}: entry does not define renderFrame")
+        # Stock video must seek deterministically (facet#90, C3-12):
+        # setting currentTime and drawing immediately captures whatever
+        # frame the decoder held. Use the harness drawVideo helper
+        # (awaits seeked) or await seeked explicitly.
+        if "currentTime" in src and "seeked" not in src and "drawVideo" not in src:
+            fail(f"{label}: entry sets currentTime without awaiting seeked; use frameOpts.drawVideo (facet#90)")
     return recipe
 
 

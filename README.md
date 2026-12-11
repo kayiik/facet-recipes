@@ -33,7 +33,11 @@ three contracts:
 Recipe-specific props (palette, inks, seed, steps, …) are unchanged, and
 renders without the standard props look as before except for the removed
 baked footers. Rendering at an aspect a recipe does not declare now warns
-in dispatch instead of silently stretching the layout.
+in dispatch instead of silently stretching the layout. Stock video in a
+canvas-frame recipe must go through the harness `drawVideo(ctx, video, t)`
+helper, which awaits the `seeked` event before drawing, so stock renders
+are frame-deterministic; `validate-packs.py` rejects entries that set
+`currentTime` without it.
 
 ## Starter Packs
 
