@@ -82,7 +82,7 @@ const iconTop = (calls) => {
 
 const expectedSlotTop = (i) => {
   const height = recipe.meta.height;
-  const safeTop = Math.round(height * 0.09);
+  const safeTop = Math.ceil(height * 0.14);
   const safeBottom = Math.round(height * 0.2);
   const areaY = safeTop + 150;
   const areaH = height - areaY - safeBottom;
@@ -153,6 +153,25 @@ describe("step-pipeline-deck checks", () => {
     assert.doesNotMatch(src, /\bDate\.now\b/);
     assert.doesNotMatch(src, /\bfetch\s*\(/);
     assert.doesNotMatch(src, /https?:\/\//);
+  });
+
+  it("standard props: beats + title at duration=12, frames differ at 25%/75% (#100)", () => {
+    const props = { title: "Long Form Title", beats: ["Alpha beat", "Beta beat", "Gamma beat", "Delta beat"] };
+    const at = (t) => {
+      const ctx = mockCtx();
+      recipe.renderFrame(ctx, { t, duration: 12, width: 1080, height: 1920, props, cues: [] });
+      return ctx.calls;
+    };
+    const texts = (calls) => calls.filter((c) => c.name === "fillText").map((c) => c.args[0]);
+    assert.ok(texts(at(3)).includes("Long Form Title"));
+    const titleCall = at(3).find((c) => c.name === "fillText" && c.args[0] === "Long Form Title");
+    assert.ok(titleCall.args[2] >= 0.14 * 1920, `title baseline ${titleCall.args[2]} in overlay band`);
+    assert.ok(texts(at(3)).some((x) => String(x).includes("Alpha")));
+    assert.ok(texts(at(9)).some((x) => String(x).includes("Gamma")));
+    assert.notDeepEqual(at(3), at(9));
+    for (const name of ["duration", "durationSeconds", "title", "subtitle", "beats", "footer"]) {
+      assert.ok(manifest.props_schema.properties[name], `missing standard prop ${name}`);
+    }
   });
 
   it("never emits NaN or non-finite canvas arguments", () => {

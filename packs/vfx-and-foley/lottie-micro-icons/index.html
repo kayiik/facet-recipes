@@ -6,7 +6,7 @@
   <script src="./assets/vendor/gsap.min.js"></script>
   <style>
     html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; background: #101018; overflow: hidden; font-family: sans-serif; }
-    h1 { color: #f8f9fa; font-size: 56px; margin: 64px 0 0 96px; }
+    h1 { color: #f8f9fa; font-size: 56px; margin: 152px 0 0 96px; } /* title baseline >= 0.14h (facet#89) */
     p { color: #adb5bd; font-size: 28px; margin: 12px 0 0 96px; }
     .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px; margin: 56px 96px 0 96px; }
     .cell { background: #1a1a26; border-radius: 24px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -59,6 +59,11 @@
     // One paused GSAP timeline drives every icon: the hyperframes renderer
     // seeks the timeline, and each icon is offset by 1.2 frames so the
     // grid pops in sequence. No wall clock is read anywhere.
+    const facetProps = window.__facetProps || {};
+    const facetDuration = Number(facetProps.duration || facetProps.durationSeconds || 0);
+    if (facetProps.title) document.querySelector("h1").textContent = facetProps.title;
+    if (facetProps.subtitle || facetProps.subline) document.querySelector("p").textContent = facetProps.subtitle || facetProps.subline;
+    if (facetProps.accent) document.querySelectorAll(".cell svg").forEach((el) => { el.style.color = facetProps.accent; });
     const driver = { p: 0 };
     const tl = gsap.timeline({ paused: true });
     // HyperFrames discovers timelines from this registry — without it,
@@ -76,6 +81,7 @@
       players.forEach((player, i) => player.goToAndStop(frame - i * 1.2));
     };
     players.forEach((player, i) => player.goToAndStop(-i * 1.2));
+    if (facetDuration > 0) tl.timeScale(4 / facetDuration);
   </script>
 </body>
 </html>

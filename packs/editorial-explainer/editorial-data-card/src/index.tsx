@@ -22,6 +22,9 @@ export interface EditorialDataCardProps {
   height?: number;
   fps?: number;
   durationSeconds?: number;
+  duration?: number;
+  beats?: string[];
+  footer?: string;
 }
 
 /**
@@ -39,19 +42,24 @@ export const EditorialDataCard: React.FC<EditorialDataCardProps> = ({
   rightValue = 89,
   unit = "%",
   source = "Benchmark fixture (MIT)",
+  beats,
+  footer,
 }) => {
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
+  const { fps, width, height, durationInFrames } = useVideoConfig();
   const portrait = height > width;
 
   const enter = spring({ frame, fps, config: { damping: 18, stiffness: 140 } });
-  const barProgress = interpolate(frame, [Math.round(fps * 0.4), Math.round(fps * 1.6)], [0, 1], {
+  // Bars grow across the first half of whatever duration was asked
+  // for (facet#100), not a fixed 0.4-1.6s window.
+  const barProgress = interpolate(frame, [Math.round(durationInFrames * 0.07), Math.round(durationInFrames * 0.45)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
   const maxVal = Math.max(leftValue, rightValue, 1);
-  const safeTop = portrait ? Math.round(height * 0.09) : Math.round(height * 0.08);
+  // Title clears the top overlay band: >= 0.14h (facet#89).
+  const safeTop = Math.ceil(height * 0.14);
   const safeBottom = portrait ? Math.round(height * 0.2) : Math.round(height * 0.12);
   const safeSide = portrait ? Math.round(width * 0.11) : Math.round(width * 0.07);
 
@@ -67,7 +75,8 @@ export const EditorialDataCard: React.FC<EditorialDataCardProps> = ({
         justifyContent: "space-between",
       }}
     >
-      <div style={{ opacity: enter, transform: `translateY(${(1 - enter) * 20}px)` }}>
+      {/* Frame 0 is the poster: settled at full opacity, no fade-from-blank (facet#89). */}
+      <div style={{ opacity: 1, transform: `translateY(${(1 - enter) * 20}px)` }}>
         <div
           style={{
             display: "inline-block",
@@ -86,6 +95,11 @@ export const EditorialDataCard: React.FC<EditorialDataCardProps> = ({
           {title}
         </h1>
         <p style={{ fontSize: portrait ? 28 : 24, color: "#5A534A", marginTop: 10 }}>{subtitle}</p>
+        {beats && beats.length > 0 && (
+          <p style={{ fontSize: portrait ? 30 : 26, fontWeight: 700, color: "#1F1D1A", marginTop: 14 }}>
+            {beats[Math.min(beats.length - 1, Math.floor((frame / Math.max(1, durationInFrames)) * beats.length))]}
+          </p>
+        )}
       </div>
 
       <div style={{ display: "flex", flexDirection: portrait ? "column" : "row", gap: 36, alignItems: "stretch" }}>
@@ -121,7 +135,7 @@ export const EditorialDataCard: React.FC<EditorialDataCardProps> = ({
         })}
       </div>
 
-      <div style={{ fontSize: portrait ? 22 : 18, color: "#6B6257" }}>{source}</div>
+      <div style={{ fontSize: portrait ? 22 : 18, color: "#6B6257" }}>{footer || source}</div>
     </AbsoluteFill>
   );
 };
@@ -149,7 +163,7 @@ export const EditorialDataCardComposition = () => (
     calculateMetadata={({ props }) => {
       const p = props as EditorialDataCardProps;
       const fps = p.fps ?? 30;
-      const durationSeconds = p.durationSeconds ?? 6;
+      const durationSeconds = p.duration ?? p.durationSeconds ?? 6;
       return {
         width: p.width ?? 1080,
         height: p.height ?? 1920,

@@ -175,7 +175,8 @@ function drawPaperBoard(ctx, width, height, rng) {
 
 export function renderFrame(ctx, { t, duration, width, height, props = {}, cues = [] }) {
   const portrait = height > width;
-  const safeTop = portrait ? Math.round(height * 0.09) : Math.round(height * 0.07);
+  // Title baseline clears the top overlay band: >= 0.14h (facet#89).
+  const safeTop = Math.ceil(height * 0.14);
   const safeBottom = portrait ? Math.round(height * 0.2) : Math.round(height * 0.12);
   const safeSide = portrait ? Math.round(width * 0.11) : Math.round(width * 0.06);
 
@@ -184,7 +185,10 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
   const chapter = props.chapter || "01 · RETRIEVAL MAP";
   const title = props.title || "Chunking Without Context";
   const stampText = props.stamp_text || "HOPELESS";
-  const caption = props.caption || "";
+  // Standard beats prop: the current beat is the caption, sequenced
+  // across the duration (facet#100).
+  const beats = Array.isArray(props.beats) ? props.beats.filter((b) => typeof b === "string" && b) : [];
+  const caption = props.caption || (beats.length ? beats[Math.min(beats.length - 1, Math.floor((Math.max(0, t) / Math.max(duration, 0.001)) * beats.length))] : "");
   const nodes = Array.isArray(props.nodes) && props.nodes.length >= 3
     ? props.nodes
     : [

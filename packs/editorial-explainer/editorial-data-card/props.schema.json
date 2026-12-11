@@ -45,6 +45,25 @@
       "type": "number",
       "default": 6,
       "description": "Total length in seconds."
+    },
+    "duration": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "description": "Total length in seconds; stretches the animation, never loops (facet#100).",
+      "default": 6
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Content lines sequenced evenly across the duration for long-form renders."
+    },
+    "footer": {
+      "type": "string",
+      "default": "",
+      "description": "Opt-in footer label; empty (default) renders no footer."
     }
   }
 }

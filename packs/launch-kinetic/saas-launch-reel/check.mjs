@@ -40,13 +40,12 @@ describe("saas-launch-reel checks", () => {
     assert.doesNotMatch(tsx, /Math\.random/);
     assert.match(tsx, /random\(`\$\{seed\}/);
   });
-  it("has three acts timed across 12 seconds", () => {
-    assert.match(tsx, /Act 1: 0–4s/);
-    assert.match(tsx, /Act 2: 4–8s/);
-    assert.match(tsx, /Act 3: 8–12s/);
+  it("has three acts as thirds of the duration (12s default: 0-4/4-8/8-12)", () => {
+    assert.match(tsx, /const actLen = totalSeconds \/ 3/);
+    assert.match(tsx, /durationSeconds: 12/);
   });
   it("act 1 holds at full opacity before fading out at the end of the act", () => {
-    assert.match(tsx, /interpolate\(seconds, \[3\.4, 4\], \[1, 0\]/);
+    assert.match(tsx, /interpolate\(seconds, \[actLen - fade, actLen\], \[1, 0\]/);
     assert.doesNotMatch(tsx, /interpolate\(seconds, \[0, 4\], \[1, 0\]/);
   });
   it("uses no web fonts", () => {
@@ -81,6 +80,13 @@ describe("saas-launch-reel checks", () => {
     assert.match(tsx, /\(y0 \+ frame \* speed\) % height/);
     assert.match(tsx, /glowX = 42 \+ \(frame \/ durationInFrames\) \* 16/);
   });
+  it("standard props: acts are thirds of duration, beats rotate (#100)", () => {
+    assert.match(tsx, /const actLen = totalSeconds \/ 3/);
+    assert.match(tsx, /p\.duration \?\? p\.durationSeconds/);
+    assert.match(tsx, /props\.beats/);
+    assert.doesNotMatch(tsx, /interpolate\(seconds, \[3\.4, 4\]/);
+  });
+
 });
 
 // Duration from the RIFF header, scanning chunks: ffmpeg writes a LIST

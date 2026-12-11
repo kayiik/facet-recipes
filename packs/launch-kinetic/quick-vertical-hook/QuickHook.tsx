@@ -26,6 +26,10 @@ export type QuickHookProps = {
   height?: number;
   fps?: number;
   durationSeconds?: number;
+  duration?: number;
+  title?: string;
+  subtitle?: string;
+  footer?: string;
 };
 
 const DEFAULT_BEATS = ["One prompt", "One render", "One reel"];
@@ -33,7 +37,7 @@ const DEFAULT_BEATS = ["One prompt", "One render", "One reel"];
 export const QuickHook: React.FC<QuickHookProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
-  const hook = props.hook || "Your launch, in one reel.";
+  const hook = props.title || props.hook || "Your launch, in one reel.";
   const beats = props.beats && props.beats.length > 0 ? props.beats : DEFAULT_BEATS;
   const accent = props.accent || "#ff6b35";
   const seconds = frame / fps;
@@ -69,8 +73,10 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
         })}
       </div>
       <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.48, display: "flex", flexDirection: "column", gap: 20 }}>
-        {beats.slice(0, 3).map((beat, i) => {
-          const start = 2.5 + i * 0.8;
+        {beats.slice(0, Math.max(3, beats.length)).map((beat, i) => {
+          // Beats sequence across the back half of whatever duration
+          // was asked for (facet#100), not fixed 2.5s + 0.8s steps.
+          const start = totalSeconds * 0.42 + i * ((totalSeconds * 0.5) / Math.max(1, beats.length));
           const s = spring({ frame: frame - Math.round(start * fps), fps, config: { damping: 14 } });
           const x = interpolate(s, [0, 1], [-40, 0]);
           const opacity = interpolate(s, [0, 1], [0, 1]);
@@ -105,7 +111,7 @@ export const QuickHookComposition = () => (
     calculateMetadata={({ props }) => {
       const p = props as QuickHookProps;
       const fps = p.fps ?? 30;
-      const durationSeconds = p.durationSeconds ?? 6;
+      const durationSeconds = p.duration ?? p.durationSeconds ?? 6;
       return {
         width: p.width ?? 1080,
         height: p.height ?? 1920,

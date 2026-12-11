@@ -55,6 +55,32 @@
     // scaling the whole browser (so no text is ever clipped out of its
     // panel mid-zoom). 4.4–5.2s: zoom settles back. 5.2–8s: anchored
     // callouts pop in sequence at rest scale.
+
+    // Standard prop contract (facet#100): canvas_compose stages props
+    // as window.__facetProps before this script runs. Duration
+    // stretches the timeline (timeScale), never loops it.
+    const facetProps = window.__facetProps || {};
+    const facetDuration = Number(facetProps.duration || facetProps.durationSeconds || 0);
+
+    if (facetProps.title) document.querySelector(".hero").textContent = facetProps.title;
+    if (facetProps.subtitle || facetProps.subline) document.querySelector(".sub").textContent = facetProps.subtitle || facetProps.subline;
+    if (facetProps.cta) document.getElementById("cta").textContent = facetProps.cta;
+    if (facetProps.product_url) document.querySelector(".url").textContent = facetProps.product_url;
+    if (facetProps.accent) document.getElementById("cta").style.background = facetProps.accent;
+    const facetBeats = Array.isArray(facetProps.beats) ? facetProps.beats : [];
+    facetBeats.forEach((beat, i) => {
+      const el = document.createElement("div");
+      el.textContent = beat;
+      el.id = "facet-beat-" + i;
+      el.style.cssText = "position:absolute;left:0;right:0;bottom:6%;text-align:center;color:#f8f9fa;font-size:38px;font-weight:700;opacity:0;text-shadow:0 2px 12px rgba(0,0,0,0.8)";
+      document.querySelector("[data-composition-id=root]").appendChild(el);
+    });
+    if (facetProps.footer) {
+      const el = document.createElement("div");
+      el.textContent = facetProps.footer;
+      el.style.cssText = "position:absolute;left:48px;bottom:36px;color:#adb5bd;font-size:26px";
+      document.querySelector("[data-composition-id=root]").appendChild(el);
+    }
     const tl = gsap.timeline({ paused: true });
     // HyperFrames discovers timelines from this registry — without it,
     // the animation never plays during preview or render.
@@ -69,6 +95,12 @@
     // leaving 1.0s readable in the 8.0s film — the 0.9s the three-word
     // "Three proof points" needs. At 7.0s it had only 0.5s.
     tl.from("#callout-3", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 6.5);
+    facetBeats.forEach((beat, i) => {
+      const span = 8 / Math.max(1, facetBeats.length);
+      tl.to("#facet-beat-" + i, { opacity: 1, duration: Math.min(0.3, span * 0.2) }, i * span);
+      if (i < facetBeats.length - 1) tl.to("#facet-beat-" + i, { opacity: 0, duration: Math.min(0.3, span * 0.2) }, (i + 1) * span - Math.min(0.3, span * 0.2));
+    });
+    if (facetDuration > 0) tl.timeScale(8 / facetDuration);
   </script>
 </body>
 </html>
