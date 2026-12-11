@@ -82,7 +82,7 @@ const iconTop = (calls) => {
 
 const expectedSlotTop = (i) => {
   const height = recipe.meta.height;
-  const safeTop = Math.round(height * 0.09);
+  const safeTop = Math.ceil(height * 0.14);
   const safeBottom = Math.round(height * 0.2);
   const areaY = safeTop + 150;
   const areaH = height - areaY - safeBottom;
@@ -164,6 +164,8 @@ describe("step-pipeline-deck checks", () => {
     };
     const texts = (calls) => calls.filter((c) => c.name === "fillText").map((c) => c.args[0]);
     assert.ok(texts(at(3)).includes("Long Form Title"));
+    const titleCall = at(3).find((c) => c.name === "fillText" && c.args[0] === "Long Form Title");
+    assert.ok(titleCall.args[2] >= 0.14 * 1920, `title baseline ${titleCall.args[2]} in overlay band`);
     assert.ok(texts(at(3)).some((x) => String(x).includes("Alpha")));
     assert.ok(texts(at(9)).some((x) => String(x).includes("Gamma")));
     assert.notDeepEqual(at(3), at(9));

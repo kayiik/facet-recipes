@@ -58,7 +58,8 @@ export const EditorialDataCard: React.FC<EditorialDataCardProps> = ({
   });
 
   const maxVal = Math.max(leftValue, rightValue, 1);
-  const safeTop = portrait ? Math.round(height * 0.09) : Math.round(height * 0.08);
+  // Title clears the top overlay band: >= 0.14h (facet#89).
+  const safeTop = Math.ceil(height * 0.14);
   const safeBottom = portrait ? Math.round(height * 0.2) : Math.round(height * 0.12);
   const safeSide = portrait ? Math.round(width * 0.11) : Math.round(width * 0.07);
 
@@ -74,7 +75,8 @@ export const EditorialDataCard: React.FC<EditorialDataCardProps> = ({
         justifyContent: "space-between",
       }}
     >
-      <div style={{ opacity: enter, transform: `translateY(${(1 - enter) * 20}px)` }}>
+      {/* Frame 0 is the poster: settled at full opacity, no fade-from-blank (facet#89). */}
+      <div style={{ opacity: 1, transform: `translateY(${(1 - enter) * 20}px)` }}>
         <div
           style={{
             display: "inline-block",

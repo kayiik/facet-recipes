@@ -169,8 +169,8 @@
       "title": "Editorial Explainer",
       "summary": "Narration-driven editorial motion: spatial-board maps, step pipelines, data-comparison cards and whiteboard sketches for 9:16 and 16:9 explainers.",
       "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/editorial-explainer-0.2.0.zip",
-      "sha256": "12f6a60ce9d55ec5db15534b800a93ecbcdc24b2e119eaadaa5d06e94637b3dd",
-      "size_bytes": 32266,
+      "sha256": "65626412a2c3fdafd3e11e24634713e438bca9e873f7883c713944a650e4903d",
+      "size_bytes": 32546,
       "license": "MIT",
       "recipes": [
         {
@@ -363,8 +363,8 @@
       "title": "VFX and Foley",
       "summary": "Retro pixel VFX, procedural WAV foley and seekable vector micro-icons \u2014 deterministic effects and sounds for launch films.",
       "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/vfx-and-foley-0.2.0.zip",
-      "sha256": "1082ae3e52c7266fad3e8ae0c033ceb93211f9c4e33dc0fd939a5d769113b68c",
-      "size_bytes": 31759,
+      "sha256": "0c3a70ea2bb3dcb4f5be4722edbb75ae78436dec37da9c320579bc236c4d3d58",
+      "size_bytes": 31868,
       "license": "MIT",
       "recipes": [
         {

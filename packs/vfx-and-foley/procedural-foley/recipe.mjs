@@ -117,11 +117,11 @@ export function renderFrame(ctx, o) {
   // "procedural foley — Ns — seed …" line is gone unless asked for.
   ctx.fillStyle = "#f8f9fa";
   ctx.font = "bold 64px sans-serif";
-  ctx.fillText(props.title || sound, 80, 120);
+  ctx.fillText(props.title || sound, 80, Math.max(120, Math.ceil(h * 0.14)));
   if (props.subtitle || props.footer) {
     ctx.font = "32px sans-serif";
     ctx.fillStyle = "#adb5bd";
-    ctx.fillText(props.subtitle || props.footer, 80, 170);
+    ctx.fillText(props.subtitle || props.footer, 80, Math.max(120, Math.ceil(h * 0.14)) + 50);
   }
   drawContentProps(ctx, { ...o, props: { ...props, title: "", subtitle: "", footer: "" } }, { ink: "#f8f9fa", panel: "rgba(16,16,24,0.72)" });
   void duration;

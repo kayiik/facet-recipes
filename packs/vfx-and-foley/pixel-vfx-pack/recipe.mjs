@@ -84,6 +84,9 @@ export function renderFrame(ctx, o) {
   // Seed precedence: the props seed the user asked for, the harness seed,
   // then the recipe default — drawEffect turns it into the render-stable
   // layout RNG, so props.seed actually drives the render.
-  drawEffect(ctx, { ...o, effect, palette, seed: props.seed || o.seed || meta.seed });
+  // Frame 0 is the poster (facet#89): draw the settled early pose
+  // instead of the blank t=0 burst origin.
+  const t = o.t > 0 ? o.t : o.duration * 0.08;
+  drawEffect(ctx, { ...o, t, effect, palette, seed: props.seed || o.seed || meta.seed });
 }  drawContentProps(ctx, o, { ink: "#f8f9fa", panel: "rgba(11,11,18,0.72)" });
 

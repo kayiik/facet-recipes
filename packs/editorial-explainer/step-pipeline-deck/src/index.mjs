@@ -108,7 +108,8 @@ function cueTime(cues, id, fallbackSec) {
 
 export function renderFrame(ctx, { t, duration, width, height, props = {}, cues = [] }) {
   const portrait = height > width;
-  const safeTop = portrait ? Math.round(height * 0.09) : Math.round(height * 0.07);
+  // Title baseline clears the top overlay band: >= 0.14h (facet#89).
+  const safeTop = Math.ceil(height * 0.14);
   const safeBottom = portrait ? Math.round(height * 0.2) : Math.round(height * 0.12);
   const safeSide = portrait ? Math.round(width * 0.11) : Math.round(width * 0.06);
 
