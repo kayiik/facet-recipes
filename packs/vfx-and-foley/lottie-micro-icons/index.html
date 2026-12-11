@@ -59,6 +59,11 @@
     // One paused GSAP timeline drives every icon: the hyperframes renderer
     // seeks the timeline, and each icon is offset by 1.2 frames so the
     // grid pops in sequence. No wall clock is read anywhere.
+    const facetProps = window.__facetProps || {};
+    const facetDuration = Number(facetProps.duration || facetProps.durationSeconds || 0);
+    if (facetProps.title) document.querySelector("h1").textContent = facetProps.title;
+    if (facetProps.subtitle || facetProps.subline) document.querySelector("p").textContent = facetProps.subtitle || facetProps.subline;
+    if (facetProps.accent) document.querySelectorAll(".cell svg").forEach((el) => { el.style.color = facetProps.accent; });
     const driver = { p: 0 };
     const tl = gsap.timeline({ paused: true });
     // HyperFrames discovers timelines from this registry — without it,
@@ -76,6 +81,7 @@
       players.forEach((player, i) => player.goToAndStop(frame - i * 1.2));
     };
     players.forEach((player, i) => player.goToAndStop(-i * 1.2));
+    if (facetDuration > 0) tl.timeScale(4 / facetDuration);
   </script>
 </body>
 </html>

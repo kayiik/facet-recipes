@@ -12,6 +12,29 @@ Every recipe installed via `facet recipes install <pack>` runs offline on `facet
 - **`hyperframes`** — HTML + locally installed GSAP timelines
 - **`canvas-frame`** — pure JS/TS `renderFrame(ctx, state)` rendered via stopped-clock Chromium CDP capture (`kayiik/facet#33`)
 
+## Standard long-form props (0.2.0, kayiik/facet#100)
+
+Every recipe in every pack declares the same standard props in its
+`props_schema`, honoured by `facet`'s `canvas_compose` dispatch for all
+three contracts:
+
+- `duration` (alias `durationSeconds`) — total length in seconds. The
+  animation stretches to it (progress is `t/duration`); it never loops a
+  fixed template. A 60s render is one 60s scene.
+- `title` / `subtitle` (aliases `headline` / `subline`) — content text in
+  the recipe's own style; title baselines sit at or below `0.14h`, clear
+  of the top overlay band.
+- `beats` — ordered content lines sequenced evenly across the duration,
+  so long renders show varied content (steps, callouts, cards or a
+  caption, per recipe).
+- `footer` — opt-in footer label. Baked-in footer labels were removed in
+  0.2.0; a footer renders only when the caller passes one.
+
+Recipe-specific props (palette, inks, seed, steps, …) are unchanged, and
+renders without the standard props look as before except for the removed
+baked footers. Rendering at an aspect a recipe does not declare now warns
+in dispatch instead of silently stretching the layout.
+
 ## Starter Packs
 
 | Pack | Tracking Issue | Focus | Status |

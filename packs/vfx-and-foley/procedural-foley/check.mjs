@@ -62,7 +62,8 @@ describe("procedural-foley checks", () => {
     const ctx = {
       fillStyle: "",
       fillRect(x, y, w, h) { calls.push([Math.round(x), Math.round(y), Math.round(w), Math.round(h)]); },
-      fillText() {},
+      fillText(text) { calls.push(["text", text]); },
+      save() {}, restore() {}, measureText(t) { return { width: String(t).length * 10 }; },
     };
     const opts = { frame: 30, t: 1, duration: 2, fps: 30, width: 1920, height: 1080, props: { sound: "whoosh" }, rng: () => 0.5, canvas: {} };
     renderFrame(ctx, opts);
@@ -71,5 +72,23 @@ describe("procedural-foley checks", () => {
     renderFrame(ctx, opts);
     assert.deepEqual(calls, first);
     assert.ok(calls.length > 100, "waveform drew too few bars");
+  });
+
+  it("standard props: duration=12 synthesizes 12s, custom title, no baked footer (#100)", () => {
+    const texts = [];
+    const ctx = {
+      fillStyle: "",
+      fillRect() {},
+      fillText(text) { texts.push(text); },
+      save() {}, restore() {}, measureText(t) { return { width: String(t).length * 10 }; },
+    };
+    renderFrame(ctx, { frame: 90, t: 3, duration: 12, fps: 30, width: 1920, height: 1080, props: { sound: "whoosh", duration: 12, title: "Custom Title", beats: ["first", "second"] }, rng: () => 0.5, canvas: {} });
+    assert.ok(texts.includes("Custom Title"), `title missing: ${texts}`);
+    assert.ok(!texts.some((x) => String(x).includes("procedural foley —")), "baked footer label still drawn");
+    // 25% of 12s shows the first beat; 75% the second.
+    assert.ok(texts.includes("first"));
+    texts.length = 0;
+    renderFrame(ctx, { frame: 270, t: 9, duration: 12, fps: 30, width: 1920, height: 1080, props: { sound: "whoosh", duration: 12, title: "Custom Title", beats: ["first", "second"] }, rng: () => 0.5, canvas: {} });
+    assert.ok(texts.includes("second"));
   });
 });

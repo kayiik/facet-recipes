@@ -46,6 +46,36 @@
           }
         }
       }
+    },
+    "duration": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "description": "Total length in seconds; stretches the animation, never loops (facet#100).",
+      "default": 16
+    },
+    "durationSeconds": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "description": "Alias of duration.",
+      "default": 16
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Content subtitle under the title."
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Content lines sequenced evenly across the duration for long-form renders."
+    },
+    "footer": {
+      "type": "string",
+      "default": "",
+      "description": "Opt-in footer label; empty (default) renders no footer."
     }
   }
 }

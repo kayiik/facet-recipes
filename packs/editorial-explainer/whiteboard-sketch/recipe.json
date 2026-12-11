@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "whiteboard-sketch",
   "pack": "editorial-explainer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Whiteboard Sketch",
   "summary": "Progressive stroke-drawn whiteboard diagram with anchored leader callouts synced to narration cues across 9:16 and 16:9.",
   "contract": "canvas-frame",
@@ -58,6 +58,36 @@
             }
           }
         }
+      },
+      "duration": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "description": "Total length in seconds; stretches the animation, never loops (facet#100).",
+        "default": 12
+      },
+      "durationSeconds": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "description": "Alias of duration.",
+        "default": 12
+      },
+      "subtitle": {
+        "type": "string",
+        "description": "Content subtitle under the title."
+      },
+      "beats": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Content lines sequenced evenly across the duration for long-form renders."
+      },
+      "footer": {
+        "type": "string",
+        "default": "",
+        "description": "Opt-in footer label; empty (default) renders no footer."
       }
     }
   },

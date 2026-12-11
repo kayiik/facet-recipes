@@ -1,13 +1,13 @@
 {
   "id": "editorial-explainer",
-  "version": "0.1.0",
-  "title": "Editorial Explainer",
-  "summary": "Narration-driven editorial motion: spatial-board maps, step pipelines, data-comparison cards and whiteboard sketches for 9:16 and 16:9 explainers.",
   "license": "MIT",
   "recipes": [
     "editorial-data-card",
     "spatial-board-map",
     "step-pipeline-deck",
     "whiteboard-sketch"
-  ]
+  ],
+  "summary": "Narration-driven editorial motion: spatial-board maps, step pipelines, data-comparison cards and whiteboard sketches for 9:16 and 16:9 explainers.",
+  "title": "Editorial Explainer",
+  "version": "0.2.0"
 }

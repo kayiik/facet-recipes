@@ -3,18 +3,18 @@
   "packs": [
     {
       "id": "art-motion",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Art Motion",
       "summary": "Illustrated art styles: ink walkers, watercolour timelapses, risograph/woodcut posters and cut-paper collage.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/art-motion-0.1.0.zip",
-      "sha256": "2bc85610bc59b35184eb646dfed841ec655727b4ee1fee17e3e250f0abe6f5eb",
-      "size_bytes": 12153,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/art-motion-0.2.0.zip",
+      "sha256": "f9eb26f7b615912d5982775a627fd07d0c39168170d1af9b81f5d25a75d646af",
+      "size_bytes": 17830,
       "license": "MIT",
       "recipes": [
         {
           "id": "cut-paper-collage",
           "pack": "art-motion",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Cut Paper Collage",
           "summary": "Layered torn-paper collage \u2014 jagged sun, hills, drifting clouds and a bird \u2014 with motion held on twos like classic paper animation.",
           "contract": "canvas-frame",
@@ -33,7 +33,7 @@
         {
           "id": "ink-walker-scene",
           "pack": "art-motion",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Ink Walker Scene",
           "summary": "SVG-free ink-on-paper walking figure crossing the scene while the light cycles day to dusk to night to dawn.",
           "contract": "canvas-frame",
@@ -53,7 +53,7 @@
         {
           "id": "risograph-woodcut-poster",
           "pack": "art-motion",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Risograph Woodcut Poster",
           "summary": "Risograph / woodcut editorial poster: halftone sun, hatched mountains and dark foreground overprinted in three inks with a misregistration wobble.",
           "contract": "canvas-frame",
@@ -73,7 +73,7 @@
         {
           "id": "watercolour-timelapse",
           "pack": "art-motion",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Watercolour Timelapse",
           "summary": "A watercolour landscape revealed mark by mark, as if painted live: sky washes, hills, tree, then grass strokes.",
           "contract": "canvas-frame",
@@ -93,18 +93,18 @@
     },
     {
       "id": "diorama-3d",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Diorama 3D",
       "summary": "3D and pseudo-3D worlds: pop-up papercraft dioramas, Zdog diagrams and an opt-in Three.js flythrough. 3D dependencies live inside this pack only.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/diorama-3d-0.1.0.zip",
-      "sha256": "b34f1daf7578121573f7fe3689596df8e50f9bdfa02378542436a3272e9b626f",
-      "size_bytes": 200054,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/diorama-3d-0.2.0.zip",
+      "sha256": "1d7e08d08f6cbb0299c9f314f7c843dddb7b6630241fa850c2ab0868e8827ed6",
+      "size_bytes": 204577,
       "license": "MIT",
       "recipes": [
         {
           "id": "popup-papercraft-world",
           "pack": "diorama-3d",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Pop-up Papercraft World",
           "summary": "Hinged cardstock diorama that unfolds on the card \u2014 flaps swing open, a house and trees pop up \u2014 with a tilt-shift macro-lens treatment.",
           "contract": "canvas-frame",
@@ -124,7 +124,7 @@
         {
           "id": "threejs-flythrough",
           "pack": "diorama-3d",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Three.js Flythrough",
           "summary": "Opt-in Three.js camera flythrough over a seeded low-poly valley with buildings and dust motes. Three.js is vendored in this recipe folder only.",
           "contract": "canvas-frame",
@@ -144,7 +144,7 @@
         {
           "id": "zdog-pseudo3d-diagram",
           "pack": "diorama-3d",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Zdog Pseudo-3D Diagram",
           "summary": "Lightweight zero-WebGL pseudo-3D explainer: flat Zdog boxes, cone and hemisphere rotating as a bar-chart diorama.",
           "contract": "canvas-frame",
@@ -165,18 +165,18 @@
     },
     {
       "id": "editorial-explainer",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Editorial Explainer",
       "summary": "Narration-driven editorial motion: spatial-board maps, step pipelines, data-comparison cards and whiteboard sketches for 9:16 and 16:9 explainers.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/editorial-explainer-0.1.0.zip",
-      "sha256": "f2fa35615664243d34f989de765a3688fc34a2b2deebbf743b7d48234de25a21",
-      "size_bytes": 29733,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/editorial-explainer-0.2.0.zip",
+      "sha256": "12f6a60ce9d55ec5db15534b800a93ecbcdc24b2e119eaadaa5d06e94637b3dd",
+      "size_bytes": 32266,
       "license": "MIT",
       "recipes": [
         {
           "id": "editorial-data-card",
           "pack": "editorial-explainer",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Editorial Data Card",
           "summary": "Clean Vox/Kurzgesagt-style Remotion comparison and animated data card driven by useCurrentFrame() across 9:16 and 16:9.",
           "contract": "remotion",
@@ -197,7 +197,7 @@
         {
           "id": "spatial-board-map",
           "pack": "editorial-explainer",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Spatial Board Map",
           "summary": "Warm cream paper board with seeded hand-inked architecture blocks, camera pan/zoom, doc-card to pin morph, proximity rings, rubber-stamp slam, and cues.json sync.",
           "contract": "canvas-frame",
@@ -219,7 +219,7 @@
         {
           "id": "step-pipeline-deck",
           "pack": "editorial-explainer",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Step Pipeline Deck",
           "summary": "Numbered dashed slots revealed as beat-synced illustrated step cards (Read -> Label -> Chunk -> Index) with gliding document icon and progress breadcrumb.",
           "contract": "canvas-frame",
@@ -240,7 +240,7 @@
         {
           "id": "whiteboard-sketch",
           "pack": "editorial-explainer",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Whiteboard Sketch",
           "summary": "Progressive stroke-drawn whiteboard diagram with anchored leader callouts synced to narration cues across 9:16 and 16:9.",
           "contract": "canvas-frame",
@@ -262,18 +262,18 @@
     },
     {
       "id": "launch-kinetic",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "title": "Launch Kinetic",
       "summary": "Product launch promos, kinetic typography, anime UI punch and 9:16 hooks \u2014 SaaS launch reels, webpage showcases, and one-prompt vertical reels.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/launch-kinetic-0.1.2.zip",
-      "sha256": "f37242463e89853088e21e198b9b9f511b13830b89a8bd44f87c3fd13f742393",
-      "size_bytes": 2464739,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/launch-kinetic-0.2.0.zip",
+      "sha256": "f463b00d6bfb57263ae90f2824d97fb29d5110e9e876cf07e43b58bb6e9a1eed",
+      "size_bytes": 2468459,
       "license": "MIT",
       "recipes": [
         {
           "id": "anime-ui-punch",
           "pack": "launch-kinetic",
-          "version": "0.1.2",
+          "version": "0.2.0",
           "title": "Anime UI Punch",
           "summary": "Anime UI punch: squash-and-overshoot impact card with radial burst lines, smoke puffs, screen shake and flash \u2014 sakuga-style, offline GSAP, deterministic.",
           "contract": "hyperframes",
@@ -295,7 +295,7 @@
         {
           "id": "quick-vertical-hook",
           "pack": "launch-kinetic",
-          "version": "0.1.2",
+          "version": "0.2.0",
           "title": "Quick Vertical Hook",
           "summary": "One-prompt JSON-spec 9:16 reel: a kinetic hook line word by word, three beats, and a progress bar \u2014 all inside the 9:16 safe zone, Remotion atelier, deterministic.",
           "contract": "remotion",
@@ -316,7 +316,7 @@
         {
           "id": "saas-launch-reel",
           "pack": "launch-kinetic",
-          "version": "0.1.2",
+          "version": "0.2.0",
           "title": "SaaS Launch Reel",
           "summary": "Three-act SaaS launch reel with kinetic typography: product name letters spring in, three feature cards slide up, tagline and CTA land \u2014 Remotion atelier, deterministic.",
           "contract": "remotion",
@@ -337,7 +337,7 @@
         {
           "id": "website-showcase",
           "pack": "launch-kinetic",
-          "version": "0.1.2",
+          "version": "0.2.0",
           "title": "Website Showcase",
           "summary": "Captured UI zoom with anchored callouts: a browser mock settles in, the camera zooms into the hero, and three callouts pop in sequence \u2014 offline GSAP, deterministic.",
           "contract": "hyperframes",
@@ -359,18 +359,18 @@
     },
     {
       "id": "vfx-and-foley",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "VFX and Foley",
       "summary": "Retro pixel VFX, procedural WAV foley and seekable vector micro-icons \u2014 deterministic effects and sounds for launch films.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/vfx-and-foley-0.1.0.zip",
-      "sha256": "91ffe62d1f372f95b0f159dd9124b5f2f6e80ab5dfd46b15c9c5fcbf40983f31",
-      "size_bytes": 27743,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/vfx-and-foley-0.2.0.zip",
+      "sha256": "1082ae3e52c7266fad3e8ae0c033ceb93211f9c4e33dc0fd939a5d769113b68c",
+      "size_bytes": 31759,
       "license": "MIT",
       "recipes": [
         {
           "id": "lottie-micro-icons",
           "pack": "vfx-and-foley",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Lottie Micro Icons",
           "summary": "Seekable vector icon kit: 12 original micro-icons with a goToAndStop(frame) player \u2014 scrub to any frame, deterministically, offline.",
           "contract": "hyperframes",
@@ -391,7 +391,7 @@
         {
           "id": "pixel-vfx-pack",
           "pack": "vfx-and-foley",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Pixel VFX Pack",
           "summary": "20 curated seeded pixel bursts, sparkles, wipes and glitches as a canvas-frame recipe \u2014 deterministic, offline, zero unseeded RNG.",
           "contract": "canvas-frame",
@@ -413,7 +413,7 @@
         {
           "id": "procedural-foley",
           "pack": "vfx-and-foley",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Procedural Foley",
           "summary": "Pure-JS WAV generator for whooshes, pin pops, chimes, rubber-stamp thuds, clicks and paper rustles \u2014 seeded, offline, byte-identical per seed, with a canvas waveform visualization.",
           "contract": "canvas-frame",

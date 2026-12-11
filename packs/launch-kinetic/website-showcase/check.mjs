@@ -68,6 +68,14 @@ describe("website-showcase checks", () => {
   it("ships Piper narration covering the 8s film (0.1.2)", () => {
     assert.ok(Math.abs(wavSeconds(path.join(dir, "assets", "narration.wav")) - 8) < 0.05);
   });
+  it("standard props: reads __facetProps, duration stretches via timeScale (#100)", () => {
+    assert.match(html, /window\.__facetProps/);
+    assert.match(html, /tl\.timeScale\(\d+ \/ facetDuration\)/);
+    for (const name of ["duration", "title", "subtitle", "beats", "footer"]) {
+      assert.ok(recipe.props_schema.properties[name], `missing standard prop ${name}`);
+    }
+  });
+
 });
 
 // Duration from the RIFF header, scanning chunks: ffmpeg writes a LIST

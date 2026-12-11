@@ -21,6 +21,10 @@ from pathlib import Path
 CONTRACTS = {"remotion", "hyperframes", "canvas-frame"}
 REQUIRED = ["id", "pack", "version", "title", "summary", "entry", "license"]
 FORBIDDEN_IN_RECIPE = ["Math.random(", "fetch("]
+# Standard long-form prop contract (kayiik/facet#100): every recipe
+# declares these so canvas_compose can stretch it to narration length
+# with varied content instead of looping a fixed template.
+STANDARD_PROPS = ["duration", "durationSeconds", "title", "subtitle", "beats", "footer"]
 
 
 def strip_comments(src):
@@ -65,6 +69,10 @@ def check_recipe(recipe_path, pack_id, pack_version):
     props = recipe.get("props_schema")
     if props is not None and not isinstance(props, dict):
         fail(f"{label}: props_schema is not an object")
+    declared = (props or {}).get("properties") or {}
+    for name in STANDARD_PROPS:
+        if name not in declared:
+            fail(f"{label}: props_schema lacks standard prop {name!r} (facet#100)")
     entry = recipe_path.parent / str(recipe.get("entry", ""))
     if not entry.is_file():
         fail(f"{label}: entry {recipe.get('entry')!r} not found")

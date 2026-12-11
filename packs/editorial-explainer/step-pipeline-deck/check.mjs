@@ -155,6 +155,23 @@ describe("step-pipeline-deck checks", () => {
     assert.doesNotMatch(src, /https?:\/\//);
   });
 
+  it("standard props: beats + title at duration=12, frames differ at 25%/75% (#100)", () => {
+    const props = { title: "Long Form Title", beats: ["Alpha beat", "Beta beat", "Gamma beat", "Delta beat"] };
+    const at = (t) => {
+      const ctx = mockCtx();
+      recipe.renderFrame(ctx, { t, duration: 12, width: 1080, height: 1920, props, cues: [] });
+      return ctx.calls;
+    };
+    const texts = (calls) => calls.filter((c) => c.name === "fillText").map((c) => c.args[0]);
+    assert.ok(texts(at(3)).includes("Long Form Title"));
+    assert.ok(texts(at(3)).some((x) => String(x).includes("Alpha")));
+    assert.ok(texts(at(9)).some((x) => String(x).includes("Gamma")));
+    assert.notDeepEqual(at(3), at(9));
+    for (const name of ["duration", "durationSeconds", "title", "subtitle", "beats", "footer"]) {
+      assert.ok(manifest.props_schema.properties[name], `missing standard prop ${name}`);
+    }
+  });
+
   it("never emits NaN or non-finite canvas arguments", () => {
     for (const t of [0, 0.1, 1.05, 3, 8, 15.999]) {
       assertFiniteArgs(render(t));

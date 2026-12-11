@@ -118,6 +118,8 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
   const title = props.title || "4-Step RAG Pipeline";
   const steps = Array.isArray(props.steps) && props.steps.length > 0
     ? props.steps
+    : Array.isArray(props.beats) && props.beats.length > 0
+      ? props.beats.map((beat, i) => ({ id: `step_${i + 1}`, label: String(beat), detail: "" }))
     : [
         { id: "step_1", label: "Read", detail: "Parse PDF & headings" },
         { id: "step_2", label: "Label", detail: "Attach section metadata" },

@@ -39,6 +39,30 @@
     // Paused GSAP timeline; the HyperFrames renderer seeks it per frame.
     // Sakuga-style impact: squash, overshoot, burst lines, smoke, shake.
     // All values are keyed to the timeline — no wall clock, no randomness.
+
+    // Standard prop contract (facet#100): canvas_compose stages props
+    // as window.__facetProps before this script runs. Duration
+    // stretches the timeline (timeScale), never loops it.
+    const facetProps = window.__facetProps || {};
+    const facetDuration = Number(facetProps.duration || facetProps.durationSeconds || 0);
+
+    if (facetProps.title || facetProps.headline) document.getElementById("title").textContent = facetProps.title || facetProps.headline;
+    if (facetProps.subtitle || facetProps.subline) document.querySelector(".card p").textContent = facetProps.subtitle || facetProps.subline;
+    if (facetProps.accent) document.getElementById("card").style.boxShadow = "0 0 0 8px " + facetProps.accent;
+    const facetBeats = Array.isArray(facetProps.beats) ? facetProps.beats : [];
+    facetBeats.forEach((beat, i) => {
+      const el = document.createElement("div");
+      el.textContent = beat;
+      el.style.cssText = "position:absolute;left:0;right:0;bottom:8%;text-align:center;color:#f8f9fa;font-size:40px;font-weight:700;opacity:0";
+      document.querySelector("[data-composition-id=root]").appendChild(el);
+      el.id = "facet-beat-" + i;
+    });
+    if (facetProps.footer) {
+      const el = document.createElement("div");
+      el.textContent = facetProps.footer;
+      el.style.cssText = "position:absolute;left:48px;bottom:36px;color:#adb5bd;font-size:26px";
+      document.querySelector("[data-composition-id=root]").appendChild(el);
+    }
     const tl = gsap.timeline({ paused: true });
     // HyperFrames discovers timelines from this registry — without it,
     // the animation never plays during preview or render.
@@ -63,6 +87,12 @@
     tl.to("#card", { x: 3, duration: 0.05 }, 0.45);
     tl.to("#card", { x: 0, duration: 0.05 }, 0.5);
     tl.from("#title", { scale: 1.4, duration: 0.3, ease: "back.out(2.5)" }, 0.35);
+    facetBeats.forEach((beat, i) => {
+      const span = 3 / Math.max(1, facetBeats.length);
+      tl.to("#facet-beat-" + i, { opacity: 1, duration: Math.min(0.3, span * 0.2) }, i * span);
+      if (i < facetBeats.length - 1) tl.to("#facet-beat-" + i, { opacity: 0, duration: Math.min(0.3, span * 0.2) }, (i + 1) * span - Math.min(0.3, span * 0.2));
+    });
+    if (facetDuration > 0) tl.timeScale(3 / facetDuration);
   </script>
 </body>
 </html>

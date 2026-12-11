@@ -31,6 +31,11 @@ export type LaunchReelProps = {
   height?: number;
   fps?: number;
   durationSeconds?: number;
+  duration?: number;
+  title?: string;
+  subtitle?: string;
+  beats?: string[];
+  footer?: string;
 };
 
 const DEFAULT_FEATURES = ["Deterministic renders", "Offline by default", "Agent-first tools"];
@@ -96,23 +101,31 @@ function Particles({ seed, width, height, frame }: { seed: string; width: number
 export const LaunchReel: React.FC<LaunchReelProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
-  const product = props.product || "Facet";
-  const tagline = props.tagline || "Video, composed by agents.";
-  const features = props.features && props.features.length > 0 ? props.features : DEFAULT_FEATURES;
+  const product = props.title || props.product || "Facet";
+  const tagline = props.subtitle || props.tagline || "Video, composed by agents.";
+  const features = props.beats && props.beats.length > 0 ? props.beats : props.features && props.features.length > 0 ? props.features : DEFAULT_FEATURES;
   const accent = props.accent || "#4cc9f0";
   const seconds = frame / fps;
   const vertical = height > width;
   const titleSize = Math.round(Math.min(width, height) * 0.14);
   const subSize = Math.round(Math.min(width, height) * 0.045);
 
-  // Act 1: 0–4s product reveal. Act 2: 4–8s features. Act 3: 8–12s tagline + CTA.
-  // Act 1 holds at full opacity and only fades out at the end of the act.
-  const act1 = interpolate(seconds, [3.4, 4], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const act2In = interpolate(seconds, [4, 4.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const act2Out = interpolate(seconds, [7.4, 8], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // Three acts are thirds of whatever duration was asked for
+  // (facet#100): at the 12s default they are the original 0-4/4-8/8-12s,
+  // at 60s each act stretches to 20s instead of the film ending at 12s
+  // of content. Act 1 holds at full opacity, fading only at its end.
+  const totalSeconds = durationInFrames / fps;
+  const actLen = totalSeconds / 3;
+  const fade = Math.min(0.6, actLen * 0.2);
+  const act1 = interpolate(seconds, [actLen - fade, actLen], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const act2In = interpolate(seconds, [actLen, actLen + fade], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const act2Out = interpolate(seconds, [actLen * 2 - fade, actLen * 2], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const act2 = act2In * act2Out;
-  const act3 = interpolate(seconds, [8, 8.6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  void durationInFrames;
+  const act3 = interpolate(seconds, [actLen * 2, actLen * 2 + fade], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // Long beats lists rotate through act 2 three cards at a time.
+  const beatWindow = features.length > 3
+    ? Math.min(features.length - 3, Math.floor(Math.max(0, (seconds - actLen) / Math.max(actLen, 0.001)) * (features.length - 2)))
+    : 0;
 
   // The spotlight pans slowly left-to-right across the film (42% to
   // 58%) — monotonic, like the falling particles, so the frame keeps
@@ -134,8 +147,8 @@ export const LaunchReel: React.FC<LaunchReelProps> = (props) => {
       )}
       {act2 > 0 && (
         <AbsoluteFill style={{ opacity: act2, display: "flex", flexDirection: vertical ? "column" : "row", alignItems: "center", justifyContent: "center", gap: 32, padding: 64 }}>
-          {features.slice(0, 3).map((f, i) => {
-            const s = spring({ frame: frame - 4 * fps - i * 8, fps, config: { damping: 14 } });
+          {features.slice(beatWindow, beatWindow + 3).map((f, i) => {
+            const s = spring({ frame: frame - Math.round(actLen * fps) - i * 8, fps, config: { damping: 14 } });
             const y = interpolate(s, [0, 1], [60, 0]);
             return (
               <div key={i} style={{ transform: `translateY(${y}px)`, background: "#1a1a26", borderRadius: 20, padding: "28px 36px", maxWidth: vertical ? "80%" : 360, textAlign: "center" }}>
@@ -176,7 +189,7 @@ export const SaasLaunchReelComposition = () => (
     calculateMetadata={({ props }) => {
       const p = props as LaunchReelProps;
       const fps = p.fps ?? 30;
-      const durationSeconds = p.durationSeconds ?? 12;
+      const durationSeconds = p.duration ?? p.durationSeconds ?? 12;
       return {
         width: p.width ?? 1920,
         height: p.height ?? 1080,

@@ -93,6 +93,8 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
   const title = props.title || "How Retrieval Anchors Answers";
   const callouts = Array.isArray(props.callouts) && props.callouts.length >= 2
     ? props.callouts
+    : Array.isArray(props.beats) && props.beats.length >= 2
+      ? props.beats.map((beat, i) => ({ id: `c${i + 1}`, label: String(beat), x: 0.25 + 0.5 * ((i % 2) ? 1 : 0), y: 0.15 + 0.7 * (props.beats.length > 1 ? i / (props.beats.length - 1) : 0) }))
     : [
         { id: "c1", label: "1. Query Vector", x: 0.28, y: 0.34, color: PALETTE.blue },
         { id: "c2", label: "2. Top-K Chunks", x: 0.72, y: 0.5, color: PALETTE.green },
