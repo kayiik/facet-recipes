@@ -15,7 +15,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(dir, "recipe.json"), "utf8
 function mockCtx() {
   const calls = [];
   const rec = (name, args) => calls.push({ name, args });
-  return {
+  const ctx = {
     calls,
     fillStyle: "#000000",
     strokeStyle: "#000000",
@@ -45,6 +45,12 @@ function mockCtx() {
     fillText(text, x, y) { rec("fillText", [text, x, y]); },
     measureText(text) { return { width: String(text).length * 12 }; },
   };
+  let dashOffset = 0;
+  Object.defineProperty(ctx, "lineDashOffset", {
+    get() { return dashOffset; },
+    set(v) { dashOffset = v; rec("lineDashOffset", [v]); },
+  });
+  return ctx;
 }
 
 const STEPS = [
@@ -172,6 +178,30 @@ describe("step-pipeline-deck checks", () => {
     for (const name of ["duration", "durationSeconds", "title", "subtitle", "beats", "footer"]) {
       assert.ok(manifest.props_schema.properties[name], `missing standard prop ${name}`);
     }
+  });
+
+  it("ambient motion moves the opening and closing holds at 65s (#8)", () => {
+    // 8 steps at 65s: first reveal at 9.1s, last at ~50.6s. Frames inside
+    // both holds must differ — marching-ants dash offset + progress fill
+    // in the opening hold, active-card bob + progress in the closing hold.
+    const steps = Array.from({ length: 8 }, (_, i) => ({
+      id: `step_${i + 1}`, label: `Step ${i + 1}`, detail: `Detail ${i + 1}`,
+    }));
+    const at = (t) => {
+      const ctx = mockCtx();
+      recipe.renderFrame(ctx, { t, duration: 65, width: 1280, height: 720, props: { steps }, cues: [] });
+      return ctx.calls;
+    };
+    assert.notDeepEqual(at(1), at(2), "opening hold is static");
+    assert.notDeepEqual(at(60), at(61), "closing hold is static");
+    const dash = (calls) => calls.find((c) => c.name === "lineDashOffset")?.args[0];
+    assert.notEqual(dash(at(1)), dash(at(1.5)), "slot dashes do not march");
+    // Progress fill (height 6) grows with t/duration across the whole film.
+    const fillW = (calls) => calls
+      .filter((c) => c.name === "fillRect" && c.args[3] === 6)
+      .at(-1).args[2];
+    assert.ok(fillW(at(60)) > fillW(at(30)) && fillW(at(30)) > fillW(at(1)),
+      "progress fill does not track t/duration");
   });
 
   it("never emits NaN or non-finite canvas arguments", () => {

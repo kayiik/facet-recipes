@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "step-pipeline-deck",
   "pack": "editorial-explainer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "title": "Step Pipeline Deck",
   "summary": "Numbered dashed slots revealed as beat-synced illustrated step cards (Read -> Label -> Chunk -> Index) with gliding document icon and progress breadcrumb.",
   "contract": "canvas-frame",

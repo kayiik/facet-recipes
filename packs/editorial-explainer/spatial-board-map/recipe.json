@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "spatial-board-map",
   "pack": "editorial-explainer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "title": "Spatial Board Map",
   "summary": "Warm cream paper board with seeded hand-inked architecture blocks, camera pan/zoom, doc-card to pin morph, proximity rings, rubber-stamp slam, and cues.json sync.",
   "contract": "canvas-frame",
