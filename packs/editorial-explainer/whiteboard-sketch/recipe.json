@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "whiteboard-sketch",
   "pack": "editorial-explainer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "title": "Whiteboard Sketch",
   "summary": "Progressive stroke-drawn whiteboard diagram with anchored leader callouts synced to narration cues across 9:16 and 16:9.",
   "contract": "canvas-frame",

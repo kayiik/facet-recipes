@@ -165,18 +165,18 @@
     },
     {
       "id": "editorial-explainer",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "Editorial Explainer",
       "summary": "Narration-driven editorial motion: spatial-board maps, step pipelines, data-comparison cards and whiteboard sketches for 9:16 and 16:9 explainers.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/editorial-explainer-0.2.0.zip",
-      "sha256": "65626412a2c3fdafd3e11e24634713e438bca9e873f7883c713944a650e4903d",
-      "size_bytes": 32546,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/editorial-explainer-0.2.1.zip",
+      "sha256": "80ce570ac25a3fa892a80f6e57b93048892f4e250eb3f3c6adadfcb833734da9",
+      "size_bytes": 33485,
       "license": "MIT",
       "recipes": [
         {
           "id": "editorial-data-card",
           "pack": "editorial-explainer",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Editorial Data Card",
           "summary": "Clean Vox/Kurzgesagt-style Remotion comparison and animated data card driven by useCurrentFrame() across 9:16 and 16:9.",
           "contract": "remotion",
@@ -197,7 +197,7 @@
         {
           "id": "spatial-board-map",
           "pack": "editorial-explainer",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Spatial Board Map",
           "summary": "Warm cream paper board with seeded hand-inked architecture blocks, camera pan/zoom, doc-card to pin morph, proximity rings, rubber-stamp slam, and cues.json sync.",
           "contract": "canvas-frame",
@@ -219,7 +219,7 @@
         {
           "id": "step-pipeline-deck",
           "pack": "editorial-explainer",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Step Pipeline Deck",
           "summary": "Numbered dashed slots revealed as beat-synced illustrated step cards (Read -> Label -> Chunk -> Index) with gliding document icon and progress breadcrumb.",
           "contract": "canvas-frame",
@@ -240,7 +240,7 @@
         {
           "id": "whiteboard-sketch",
           "pack": "editorial-explainer",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Whiteboard Sketch",
           "summary": "Progressive stroke-drawn whiteboard diagram with anchored leader callouts synced to narration cues across 9:16 and 16:9.",
           "contract": "canvas-frame",

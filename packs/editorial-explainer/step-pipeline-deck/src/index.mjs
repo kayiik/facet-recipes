@@ -72,7 +72,7 @@ function easeOutBack(t) {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 }
 
-function roughBox(ctx, x, y, w, h, rng, { fill, stroke = PALETTE.ink, lineWidth = 3, dashed = false } = {}) {
+function roughBox(ctx, x, y, w, h, rng, { fill, stroke = PALETTE.ink, lineWidth = 3, dashed = false, dashOffset = 0 } = {}) {
   if (fill) {
     ctx.save();
     ctx.fillStyle = fill;
@@ -82,7 +82,10 @@ function roughBox(ctx, x, y, w, h, rng, { fill, stroke = PALETTE.ink, lineWidth 
   ctx.save();
   ctx.strokeStyle = stroke;
   ctx.lineWidth = lineWidth;
-  if (dashed) ctx.setLineDash([12, 10]);
+  if (dashed) {
+    ctx.setLineDash([12, 10]);
+    ctx.lineDashOffset = dashOffset;
+  }
   const j = () => (rng() - 0.5) * 2.4;
   ctx.beginPath();
   ctx.moveTo(x + j(), y + j());
@@ -170,13 +173,29 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
     return { x: safeSide + i * (cardW + gap), y: areaY + 40, w: cardW, h: Math.min(380, areaH - 80) };
   });
 
+  // Ambient motion for the whole duration (#8): reveals are spread over
+  // 0.14-0.86 of the film, so at long-form durations the opening and
+  // closing holds were static for 9-14s and failed the dead-air gate.
+  // The deck now always moves, deterministically from t alone: a progress
+  // fill under the breadcrumb tracks t/duration, unrevealed slots march
+  // their dashes, and the active card gently bobs/pulses. Reveal times
+  // and slot geometry are unchanged.
+  const progressY = crumbY + (portrait ? 40 : 32);
+  ctx.save();
+  ctx.fillStyle = PALETTE.dashed;
+  ctx.fillRect(safeSide, progressY, areaW, 6);
+  ctx.fillStyle = PALETTE.colors[Math.max(0, activeIdx) % PALETTE.colors.length];
+  ctx.fillRect(safeSide, progressY, areaW * clamp01(duration > 0 ? t / duration : 0), 6);
+  ctx.restore();
+  const dashOffset = -((t * 30) % 22);
+
   // Render dashed slots and revealed cards
   steps.forEach((s, i) => {
     const r = rects[i];
     const accent = PALETTE.colors[i % PALETTE.colors.length];
     const revealed = t >= stepTimes[i];
     if (!revealed) {
-      roughBox(ctx, r.x, r.y, r.w, r.h, stableRng(`slot:${i}`), { stroke: PALETTE.dashed, lineWidth: 2.5, dashed: true });
+      roughBox(ctx, r.x, r.y, r.w, r.h, stableRng(`slot:${i}`), { stroke: PALETTE.dashed, lineWidth: 2.5, dashed: true, dashOffset });
       ctx.save();
       ctx.fillStyle = PALETTE.dashed;
       ctx.font = `700 ${portrait ? 40 : 32}px ui-monospace, monospace`;
@@ -188,9 +207,14 @@ export function renderFrame(ctx, { t, duration, width, height, props = {}, cues 
     }
 
     const p = easeOutBack((t - stepTimes[i]) / 0.45);
+    // The active card bobs/pulses for as long as it is active, so the
+    // closing hold after the last reveal keeps moving (#8).
+    const ambient = i === activeIdx ? Math.sin((t / 2.4) * Math.PI * 2) : 0;
     ctx.save();
+    ctx.translate(0, ambient * 4);
     ctx.translate(r.x + r.w * 0.5, r.y + r.h * 0.5);
-    ctx.scale(0.92 + 0.08 * p, 0.92 + 0.08 * p);
+    const pulse = 1 + ambient * 0.004;
+    ctx.scale((0.92 + 0.08 * p) * pulse, (0.92 + 0.08 * p) * pulse);
     ctx.translate(-(r.x + r.w * 0.5), -(r.y + r.h * 0.5));
 
     roughBox(ctx, r.x, r.y, r.w, r.h, stableRng(`card:${i}`), { fill: PALETTE.card, stroke: PALETTE.ink, lineWidth: 3.5 });

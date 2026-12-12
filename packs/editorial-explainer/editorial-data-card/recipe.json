@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "editorial-data-card",
   "pack": "editorial-explainer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "title": "Editorial Data Card",
   "summary": "Clean Vox/Kurzgesagt-style Remotion comparison and animated data card driven by useCurrentFrame() across 9:16 and 16:9.",
   "contract": "remotion",
