@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Recipe checks
-        run: node --test "packs/*/*/check.mjs"
+        run: node --test "packs/*/*/check.mjs" scripts/check-hyperframes.mjs
       - name: Validate packs and registry
         run: python3 scripts/validate-packs.py --index index.json
       - name: Rebuild archives and confirm the index is in sync

@@ -36,7 +36,7 @@ describe("website-showcase checks", () => {
   });
   it("timeline is paused and driven per frame", () => {
     assert.match(html, /gsap\.timeline\(\{\s*paused:\s*true\s*\}\)/);
-    assert.match(html, /window\.__timelines\["root"\] = tl/);
+    assert.match(html, /window\.__timelines\["root"\] = root/);
   });
   it("hyperframes.json has the scaffold paths", () => {
     assert.equal(config.paths.assets, "assets");
@@ -68,8 +68,9 @@ describe("website-showcase checks", () => {
   it("ships Piper narration covering the 8s film (0.1.2)", () => {
     assert.ok(Math.abs(wavSeconds(path.join(dir, "assets", "narration.wav")) - 8) < 0.05);
   });
-  it("standard props: reads __facetProps, duration stretches via timeScale (#100)", () => {
+  it("standard props: the root seeks a scaled child timeline (#100, #94)", () => {
     assert.match(html, /window\.__facetProps/);
+    assert.match(html, /root\.add\(tl, 0\)/);
     assert.match(html, /tl\.timeScale\(\d+ \/ facetDuration\)/);
     for (const name of ["duration", "title", "subtitle", "beats", "footer"]) {
       assert.ok(recipe.props_schema.properties[name], `missing standard prop ${name}`);
