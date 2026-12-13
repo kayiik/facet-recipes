@@ -57,10 +57,10 @@
     // callouts pop in sequence at rest scale.
 
     // Standard prop contract (facet#100): canvas_compose stages props
-    // as window.__facetProps before this script runs. Duration
-    // stretches the timeline (timeScale), never loops it.
+    // as window.__facetProps before this script runs.
     const facetProps = window.__facetProps || {};
-    const facetDuration = Number(facetProps.duration || facetProps.durationSeconds || 0);
+    const requestedDuration = facetProps.duration ?? facetProps.durationSeconds;
+    const facetDuration = Number.isFinite(requestedDuration) && requestedDuration > 0 ? requestedDuration : 8;
 
     if (facetProps.title) document.querySelector(".hero").textContent = facetProps.title;
     if (facetProps.subtitle || facetProps.subline) document.querySelector(".sub").textContent = facetProps.subtitle || facetProps.subline;
@@ -81,11 +81,7 @@
       el.style.cssText = "position:absolute;left:48px;bottom:36px;color:#adb5bd;font-size:26px";
       document.querySelector("[data-composition-id=root]").appendChild(el);
     }
-    const tl = gsap.timeline({ paused: true });
-    // HyperFrames discovers timelines from this registry — without it,
-    // the animation never plays during preview or render.
-    window.__timelines = window.__timelines || {};
-    window.__timelines["root"] = tl;
+    const tl = gsap.timeline();
     tl.from("#browser", { scale: 0.92, duration: 1.6, ease: "power3.out" }, 0);
     tl.to("#browser", { scale: 1.18, transformOrigin: "50% 40%", duration: 2.4, ease: "power2.inOut" }, 2);
     tl.to("#browser", { scale: 1, duration: 0.8, ease: "power2.inOut" }, 4.4);
@@ -100,7 +96,15 @@
       tl.to("#facet-beat-" + i, { opacity: 1, duration: Math.min(0.3, span * 0.2) }, i * span);
       if (i < facetBeats.length - 1) tl.to("#facet-beat-" + i, { opacity: 0, duration: Math.min(0.3, span * 0.2) }, (i + 1) * span - Math.min(0.3, span * 0.2));
     });
-    if (facetDuration > 0) tl.timeScale(8 / facetDuration);
+
+    // HyperFrames seeks the root in absolute seconds. Only a child’s
+    // timeScale affects those seeks. Include the final hold in its span.
+    tl.set({}, {}, 8);
+    tl.timeScale(8 / facetDuration);
+    const root = gsap.timeline({ paused: true });
+    root.add(tl, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["root"] = root;
   </script>
 </body>
 </html>

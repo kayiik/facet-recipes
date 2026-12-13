@@ -21,7 +21,7 @@
     <div class="grid" id="grid"></div>
   </div>
   <script type="module">
-    import { ICONS } from "./icons.mjs";
+    import { ICONS, FRAME_COUNT } from "./icons.mjs";
     import { createPlayer } from "./player.mjs";
 
     const grid = document.getElementById("grid");
@@ -60,28 +60,27 @@
     // seeks the timeline, and each icon is offset by 1.2 frames so the
     // grid pops in sequence. No wall clock is read anywhere.
     const facetProps = window.__facetProps || {};
-    const facetDuration = Number(facetProps.duration || facetProps.durationSeconds || 0);
+    const requestedDuration = facetProps.duration ?? facetProps.durationSeconds;
+    const facetDuration = Number.isFinite(requestedDuration) && requestedDuration > 0 ? requestedDuration : 4;
     if (facetProps.title) document.querySelector("h1").textContent = facetProps.title;
     if (facetProps.subtitle || facetProps.subline) document.querySelector("p").textContent = facetProps.subtitle || facetProps.subline;
     if (facetProps.accent) document.querySelectorAll(".cell svg").forEach((el) => { el.style.color = facetProps.accent; });
-    const driver = { p: 0 };
+    // A seek can suppress onUpdate callbacks. Tween a real property so
+    // every seek draws its frame, including backwards and out of order.
+    const driver = {
+      get frame() { return players[0].getFrame(); },
+      set frame(value) {
+        players.forEach((player, i) => player.goToAndStop(value - i * 1.2));
+      },
+    };
     const tl = gsap.timeline({ paused: true });
     // HyperFrames discovers timelines from this registry — without it,
     // the animation never plays during preview or render.
     window.__timelines = window.__timelines || {};
     window.__timelines["root"] = tl;
-    tl.to(driver, {
-      p: 1, duration: 4, ease: "none",
-      onUpdate() {
-        const f = driver.p * 30;
-        players.forEach((player, i) => player.goToAndStop(f - i * 1.2));
-      },
-    });
-    window.__facetSeek = (frame) => {
-      players.forEach((player, i) => player.goToAndStop(frame - i * 1.2));
-    };
-    players.forEach((player, i) => player.goToAndStop(-i * 1.2));
-    if (facetDuration > 0) tl.timeScale(4 / facetDuration);
+    driver.frame = 0;
+    tl.to(driver, { frame: FRAME_COUNT, duration: facetDuration, ease: "none" });
+    window.__facetSeek = (frame) => { driver.frame = frame; };
   </script>
 </body>
 </html>
