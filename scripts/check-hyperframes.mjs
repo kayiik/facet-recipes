@@ -72,6 +72,29 @@ for (const [name, seconds] of [["anime-ui-punch", 3], ["website-showcase", 8]]) 
   });
 }
 
+test("anime-ui-punch burst seeks deterministically with no overlap window (#11)", () => {
+  const { timeline, targets } = loadTimeline("launch-kinetic/anime-ui-punch", {});
+  const burst = targets.get("#burst");
+  const state = t => {
+    timeline.seek(t);
+    return [Number(burst.scale.toFixed(4)), Number(Number(burst.opacity).toFixed(4))];
+  };
+  const times = [0, 0.35, 0.5, 0.69, 0.7, 0.72, 0.75, 0.8, 1, 1.4, 2.9];
+  const forward = times.map(state);
+  // Shuffled (out-of-order worker) seeks land on the same values.
+  const shuffled = [1.4, 0.72, 0, 0.75, 0.35, 1, 0.7, 2.9, 0.5, 0.8, 0.69]
+    .map(t => [t, state(t)]);
+  for (const [t, value] of shuffled) {
+    assert.deepEqual(value, forward[times.indexOf(t)], `burst at ${t}s`);
+  }
+  // Frame 0: burst collapsed, card poster present (not blank).
+  assert.deepEqual(forward[0], [0, 1]);
+  // No jump at the 0.70s hand-off: fully expanded, still opaque.
+  assert.deepEqual(forward[times.indexOf(0.7)], [1, 1]);
+  assert.deepEqual(forward[times.indexOf(1.4)], [1.4, 0]);
+  timeline.kill();
+});
+
 test("lottie-micro-icons follows absolute time even when seek suppresses callbacks", () => {
   for (const [props, duration] of durationCases(4)) {
     const { timeline, icons } = loadTimeline("vfx-and-foley/lottie-micro-icons", props);

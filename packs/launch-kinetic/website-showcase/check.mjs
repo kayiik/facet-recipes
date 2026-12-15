@@ -65,6 +65,18 @@ describe("website-showcase checks", () => {
     // 38px below the card text's bottom edge (y780).
     assert.match(html, /id="callout-2" style="left: 58%; top: 74%;"/);
   });
+  it("the design canvas scales as one unit to the viewport (#11)", () => {
+    // Authored at 1920x1080 with fixed px type. Without scaling, a
+    // 960x540 render kept 1920px type in a 960px stage: the browser
+    // panel clipped offscreen and six label pairs overlapped
+    // (measured in headless Chromium at t=7.5s). The root is now the
+    // fixed design canvas scaled by min(vw/1920, vh/1080) and
+    // centred, so 960x540 geometry is exactly half of 1920x1080 and
+    // all ten labels stay clear at both sizes.
+    assert.match(html, /\[data-composition-id="root"\] \{ --design-scale: min\(calc\(100vw \/ 1920px\), calc\(100vh \/ 1080px\)\);/);
+    assert.match(html, /width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale\(var\(--design-scale\)\);/);
+    assert.match(html, /left: calc\(50vw - 960px \* var\(--design-scale\)\); top: calc\(50vh - 540px \* var\(--design-scale\)\);/);
+  });
   it("ships Piper narration covering the 8s film (0.1.2)", () => {
     assert.ok(Math.abs(wavSeconds(path.join(dir, "assets", "narration.wav")) - 8) < 0.05);
   });
