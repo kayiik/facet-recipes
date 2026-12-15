@@ -73,7 +73,16 @@
     // flash (which measured 96.3% uniform and tripped the dead-air gate
     // even though the card was already visible through it).
     tl.fromTo("#flash", { opacity: 0.9 }, { opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, 0.35);
-    tl.from("#burst", { scale: 0, rotation: -30, duration: 0.4, ease: "power3.out" }, 0.35);
+    // Burst tweens are sequenced, not overlapping (#11): the expand
+    // used to run 0.35-0.75s while the fade/expand started at 0.70s,
+    // so both owned `scale` for 0.70-0.75s (the HyperFrames overlap
+    // warning, and shuffled seeks landed on different scales). The
+    // expand now ends exactly where the fade begins; power3.out had
+    // already reached scale ~0.9995 by 0.69s, so the picture is
+    // unchanged and the fade timing is preserved exactly. Explicit
+    // fromTo values keep frame 0 (scale 0, card poster visible) and
+    // backwards seeks deterministic.
+    tl.fromTo("#burst", { scale: 0, rotation: -30, opacity: 1 }, { scale: 1, rotation: 0, duration: 0.35, ease: "power3.out" }, 0.35);
     tl.to("#burst", { scale: 1.4, opacity: 0, duration: 0.7, ease: "power2.in" }, 0.7);
     tl.fromTo("#smoke-1", { opacity: 0.55, scale: 0.5 }, { opacity: 0, scale: 1.8, duration: 1.2, ease: "power1.out" }, 0.4);
     tl.fromTo("#smoke-2", { opacity: 0.5, scale: 0.5 }, { opacity: 0, scale: 1.6, duration: 1.1, ease: "power1.out" }, 0.5);

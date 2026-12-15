@@ -59,6 +59,16 @@ describe("anime-ui-punch checks", () => {
     // flat #101018 stage; the radial glow makes it a real poster.
     assert.match(html, /radial-gradient\(900px 620px at 50% 50%, #232338 0%, #101018 72%\)/);
   });
+  it("burst tweens are sequenced, not overlapping (#11)", () => {
+    // The expand ran 0.35-0.75s while the fade/expand started at
+    // 0.70s: both owned `scale` for 0.70-0.75s (overlap warning,
+    // shuffled seeks disagreed). Expand now ends at 0.70s exactly
+    // where the fade begins; fade timing unchanged. Behavioural
+    // seek checks live in scripts/check-hyperframes.mjs.
+    assert.match(html, /fromTo\("#burst", \{ scale: 0, rotation: -30, opacity: 1 \}, \{ scale: 1, rotation: 0, duration: 0\.35, ease: "power3\.out" \}, 0\.35\)/);
+    assert.match(html, /to\("#burst", \{ scale: 1\.4, opacity: 0, duration: 0\.7, ease: "power2\.in" \}, 0\.7\)/);
+    assert.doesNotMatch(html, /from\("#burst"/);
+  });
   it("ships Piper narration covering the 3s film (0.1.2)", () => {
     assert.ok(Math.abs(wavSeconds(path.join(dir, "assets", "narration.wav")) - 3) < 0.05);
   });
