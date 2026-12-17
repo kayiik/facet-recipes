@@ -1,4 +1,4 @@
-// M0 regression fixture lock (kayiik/facet#115): the five pack versions
+// M0 regression fixture lock (kayiik/facet#115): the five M0 pack versions
 // and hashes recorded in fixtures/m0-regression.json must match the
 // published index.json exactly, and every named M0 input must resolve to
 // a recipe the index actually ships. A pack rebuild that changes a hash
@@ -24,9 +24,12 @@ test("M0 lock records both baseline source revisions", () => {
 });
 
 test("locked packs match index.json version, sha256 and size", () => {
-  assert.equal(fixture.packs.length, 5, "the lock covers all five packs");
+  // The lock is scoped to the original five M0 packs by design: it is a
+  // frozen baseline, so packs added after M0 (e.g. scene-player, #12) are
+  // not retroactively locked and must not fail this check. Every locked
+  // pack must still match the index exactly.
+  assert.equal(fixture.packs.length, 5, "the lock covers the five M0 packs");
   const byId = new Map(index.packs.map((p) => [p.id, p]));
-  assert.equal(byId.size, fixture.packs.length, "index pack count drifted from the lock");
   for (const locked of fixture.packs) {
     const published = byId.get(locked.id);
     assert.ok(published, `pack ${locked.id} missing from index.json`);
