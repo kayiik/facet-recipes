@@ -44,7 +44,10 @@ export function requireModel(props = {}) {
   if (/^(https?:)?\/\//i.test(m) || /^[a-z][a-z0-9+.-]*:/i.test(m)) {
     throw new Error("scene-player: remote model refused (offline only)");
   }
-  if (m.startsWith("/") || m.includes("\\") || m.split("/").includes("..")) {
+  // Percent-encoding is refused outright: URL parsers treat %2e%2e as a
+  // dot segment, so an encoded path could escape while looking plain.
+  if (m.startsWith("/") || m.includes("\\") || m.includes("%") || m.includes("?") || m.includes("#") ||
+      m.split("/").some((seg) => seg === ".." || seg === "." || seg === "")) {
     throw new Error("scene-player: model must be a relative path inside the installed recipe directory");
   }
   if (!/\.glb$/i.test(m)) {
@@ -58,4 +61,14 @@ export function animationTime(t, clipDuration) {
   if (!(clipDuration > 0)) return 0;
   const m = t % clipDuration;
   return m < 0 ? m + clipDuration : m;
+}
+
+// A GLB must be self-contained: the only URL the loader may fetch is the
+// staged model itself (plus data:/blob: URLs the loader mints internally
+// for embedded buffers/images). External buffers/images referenced inside
+// the GLB — relative escapes or remote URLs — are refused, so "offline,
+// installed code only" does not rest on harness confinement alone.
+export function requireResourceURL(url, modelURL) {
+  if (url === modelURL || url.startsWith("data:") || url.startsWith("blob:")) return url;
+  throw new Error(`scene-player: external GLB resource refused (offline only): ${url}`);
 }

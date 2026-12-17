@@ -14,7 +14,7 @@
 // Three.js mints UUIDs from it, so init() swaps in a seeded PRNG before the
 // dynamic import. The loopback recipe server serves this directory, so the
 // staged model loads offline with external networking blocked.
-import { animationTime, frameState, requireModel, seededRandom } from "./player-core.mjs";
+import { animationTime, frameState, requireModel, requireResourceURL, seededRandom } from "./player-core.mjs";
 
 export const meta = {
   id: "scene-player",
@@ -52,7 +52,13 @@ export async function init(ctx, o) {
   // Fail before encoding: no model, or a model that is not a staged local
   // .glb, never reaches the loader.
   const modelPath = requireModel(props);
+  if (props.look !== undefined && props.look !== "neutral" && props.look !== "cyan-grid") {
+    throw new Error(`scene-player: unknown look ${JSON.stringify(props.look)} (neutral | cyan-grid)`);
+  }
   look = props.look === "neutral" ? "neutral" : "cyan-grid";
+  // Fresh state per init: a second look/model in the same context must not
+  // inherit the previous mixer, grid, or model.
+  modelRoot = null; mixer = null; clips = []; grid = null;
 
   Math.random = seededRandom(hashSeed32(seed));
   THREE = await import("./three.module.min.js");
@@ -78,10 +84,13 @@ export async function init(ctx, o) {
   scene.add(fill);
 
   // Load the staged GLB (skinned or rigid) from this recipe directory.
-  // External resources inside the GLB resolve relative to the same folder;
-  // the harness blocks anything beyond its loopback origin.
-  const loader = new GLTFLoader();
+  // The GLB must be self-contained: a URL modifier refuses every fetch
+  // except the staged model itself (and loader-minted data:/blob:), so
+  // external buffers/images inside the GLB cannot escape or go remote.
   const url = new URL(modelPath, import.meta.url).href;
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((u) => requireResourceURL(u, url));
+  const loader = new GLTFLoader(manager);
   let gltf;
   try {
     gltf = await loader.loadAsync(url);
@@ -171,6 +180,21 @@ function drawContentProps(ctx, o) {
   ctx.restore();
 }
 
+// Animated bounds: Box3.setFromObject uses rest-pose geometry for a
+// SkinnedMesh, so expand by live bone world positions after the mixer
+// pose is set — the grid then follows skinned deformation, not rest pose.
+function animatedBox(root) {
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const v = new THREE.Vector3();
+  root.traverse((node) => {
+    if (node.isSkinnedMesh && node.skeleton) {
+      for (const bone of node.skeleton.bones) box.expandByPoint(bone.getWorldPosition(v));
+    }
+  });
+  return box;
+}
+
 export function renderFrame(ctx, o) {
   if (!THREE || !modelRoot) throw new Error("scene-player: init() did not load the model");
   const { width, height, t, duration } = o;
@@ -186,7 +210,7 @@ export function renderFrame(ctx, o) {
   // The cyan grid follows the moving surface: it tracks the model's
   // animated bounding box in x/z and sits at its lowest point.
   if (grid) {
-    const box = new THREE.Box3().setFromObject(modelRoot);
+    const box = animatedBox(modelRoot);
     const centre = box.getCenter(new THREE.Vector3());
     grid.position.set(centre.x, Math.min(0, box.min.y) - 0.01, centre.z);
   }

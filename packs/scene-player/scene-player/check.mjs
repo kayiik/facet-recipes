@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { animationTime, frameState, requireModel, sampleTrack, seededRandom } from "./player-core.mjs";
+import { animationTime, frameState, requireModel, requireResourceURL, sampleTrack, seededRandom } from "./player-core.mjs";
 
 test("seeded deterministic", () => {
   const a = seededRandom(7), b = seededRandom(7);
@@ -37,6 +37,10 @@ test("missing or escaping model fails fast, staged .glb passes", () => {
   assert.throws(() => requireModel({ model: "assets/../../y.glb" }), /relative path/);
   assert.throws(() => requireModel({ model: "assets\\y.glb" }), /relative path/);
   assert.throws(() => requireModel({ model: "assets/y.gltf" }), /\.glb/);
+  assert.throws(() => requireModel({ model: "%2e%2e/y.glb" }), /relative path/);
+  assert.throws(() => requireModel({ model: "assets/%2e%2e/%2e%2e/y.glb" }), /relative path/);
+  assert.throws(() => requireModel({ model: "assets//y.glb" }), /relative path/);
+  assert.throws(() => requireModel({ model: "./y.glb" }), /relative path/);
   assert.equal(requireModel({ model: "assets/model.glb" }), "assets/model.glb");
 });
 
@@ -59,4 +63,13 @@ test("vendored Three.js r180 + GLTFLoader match their pinned hashes", () => {
   const loader = readFileSync(new URL("./GLTFLoader.js", import.meta.url), "utf8");
   assert.ok(!loader.includes("from 'three'"), "GLTFLoader must import the vendored build, not a bare specifier");
   assert.ok(loader.includes("from './three.module.min.js'"));
+});
+
+test("GLB external resources refused, staged model and embedded data allowed", () => {
+  const model = "http://127.0.0.1:9/scene-player/assets/model.glb";
+  assert.equal(requireResourceURL(model, model), model);
+  assert.equal(requireResourceURL("data:application/octet-stream;base64,AA==", model).startsWith("data:"), true);
+  assert.throws(() => requireResourceURL("http://127.0.0.1:9/escape.bin", model), /external GLB resource refused/);
+  assert.throws(() => requireResourceURL("https://example.com/tex.png", model), /external GLB resource refused/);
+  assert.throws(() => requireResourceURL("../tex.png", model), /external GLB resource refused/);
 });
