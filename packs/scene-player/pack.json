@@ -1,0 +1,1 @@
+{"id": "scene-player", "license": "MIT", "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, absolute-time animation, camera tracks, seeded rendering, neutral lighting, emissive cyan grid.", "title": "Scene Player", "version": "0.1.0"}

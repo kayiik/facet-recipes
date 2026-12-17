@@ -1,0 +1,201 @@
+// scene-player — canvas-frame recipe (facet-recipes#12).
+// Offline GLB scene player: matched Three.js r180 + GLTFLoader vendored in
+// this folder (see THREE-NOTICE.md), absolute-time animation (pose = f(t),
+// never accumulated), camera tracks, seeded rendering, neutral lighting,
+// and an emissive cyan grid that follows the moving surface. Portrait and
+// landscape. The model is staged under the installed recipe directory and
+// named by props.model as a plain relative .glb path; a missing or remote
+// model fails in init(), before any frame is encoded. The player uses only
+// installed code — no project-supplied script is ever loaded.
+//
+// Harness mechanics (same as threejs-flythrough): the harness canvas is
+// 2d-only, so Three.js renders to an offscreen WebGL canvas composited back
+// with drawImage; and Math.random is a thrower in the harness while
+// Three.js mints UUIDs from it, so init() swaps in a seeded PRNG before the
+// dynamic import. The loopback recipe server serves this directory, so the
+// staged model loads offline with external networking blocked.
+import { animationTime, frameState, requireModel, seededRandom } from "./player-core.mjs";
+
+export const meta = {
+  id: "scene-player",
+  width: 1080,
+  height: 1920,
+  fps: 24,
+  duration: 8,
+  seed: "scene-player-1",
+};
+
+let THREE = null;
+let renderer = null;
+let scene = null;
+let camera = null;
+let off = null;
+let modelRoot = null;
+let mixer = null;
+let clips = [];
+let grid = null;
+let look = "cyan-grid";
+
+function hashSeed32(seed) {
+  const str = String(seed ?? 0) + ":scene-player";
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+export async function init(ctx, o) {
+  const { width, height, document, seed } = o;
+  const props = o.props || {};
+  // Fail before encoding: no model, or a model that is not a staged local
+  // .glb, never reaches the loader.
+  const modelPath = requireModel(props);
+  look = props.look === "neutral" ? "neutral" : "cyan-grid";
+
+  Math.random = seededRandom(hashSeed32(seed));
+  THREE = await import("./three.module.min.js");
+  const { GLTFLoader } = await import("./GLTFLoader.js");
+
+  off = document.createElement("canvas");
+  off.width = width;
+  off.height = height;
+  renderer = new THREE.WebGLRenderer({ canvas: off, antialias: true });
+  renderer.setSize(width, height, false);
+  renderer.setPixelRatio(1);
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(look === "neutral" ? 0xe8e8e6 : 0x101418);
+
+  // Neutral lighting: white hemisphere + key, no colour cast on the model.
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x44484d, 1.15));
+  const key = new THREE.DirectionalLight(0xffffff, 1.8);
+  key.position.set(4, 6, 5);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.5);
+  fill.position.set(-5, 3, -4);
+  scene.add(fill);
+
+  // Load the staged GLB (skinned or rigid) from this recipe directory.
+  // External resources inside the GLB resolve relative to the same folder;
+  // the harness blocks anything beyond its loopback origin.
+  const loader = new GLTFLoader();
+  const url = new URL(modelPath, import.meta.url).href;
+  let gltf;
+  try {
+    gltf = await loader.loadAsync(url);
+  } catch (err) {
+    throw new Error(`scene-player: could not load staged model ${modelPath} — failing before encoding (${err && err.message ? err.message : err})`);
+  }
+  modelRoot = gltf.scene;
+  clips = gltf.animations || [];
+
+  // Normalise: centre on x/z, rest on y=0, largest dimension = 2 units, so
+  // the camera track frames any model in portrait or landscape.
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const centre = box.getCenter(new THREE.Vector3());
+  const scale = 2 / Math.max(size.x, size.y, size.z, 1e-6);
+  const holder = new THREE.Group();
+  modelRoot.position.set(-centre.x, -box.min.y, -centre.z);
+  holder.add(modelRoot);
+  holder.scale.setScalar(scale);
+  scene.add(holder);
+  modelRoot = holder;
+
+  if (clips.length) {
+    mixer = new THREE.AnimationMixer(gltf.scene);
+    for (const clip of clips) mixer.clipAction(clip).play();
+  }
+
+  if (look === "cyan-grid") {
+    grid = new THREE.GridHelper(14, 28, 0x00e5ff, 0x00707f);
+    grid.material.transparent = true;
+    grid.material.opacity = 0.55;
+    scene.add(grid);
+  } else {
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0xd8d8d4, roughness: 1 }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+  }
+
+  camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+}
+
+function drawContentProps(ctx, o) {
+  const props = o.props || {};
+  const { width, height, t, duration } = o;
+  const S = Math.min(width / 1080, height / 1920) || 1;
+  const ink = look === "neutral" ? "#23201c" : "#f2f7f8";
+  const panel = look === "neutral" ? "rgba(247,242,230,0.88)" : "rgba(16,20,24,0.55)";
+  ctx.save();
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  if (props.title || props.subtitle) {
+    const x = Math.round(width * 0.06);
+    const baseline = Math.max(Math.ceil(height * 0.14), Math.round(120 * S));
+    ctx.fillStyle = panel;
+    ctx.fillRect(x - 18 * S, baseline - 62 * S, width * 0.8, (props.subtitle ? 118 : 82) * S);
+    ctx.fillStyle = ink;
+    if (props.title) {
+      ctx.font = `700 ${Math.round(54 * S)}px sans-serif`;
+      ctx.fillText(props.title, x, baseline);
+    }
+    if (props.subtitle) {
+      ctx.font = `400 ${Math.round(30 * S)}px sans-serif`;
+      ctx.fillText(props.subtitle, x, baseline + 42 * S);
+    }
+  }
+  const beats = Array.isArray(props.beats) ? props.beats.filter((b) => typeof b === "string" && b) : [];
+  if (beats.length) {
+    const idx = Math.min(beats.length - 1, Math.floor((Math.max(0, t) / Math.max(duration, 0.001)) * beats.length));
+    ctx.font = `600 ${Math.round(36 * S)}px sans-serif`;
+    const w = ctx.measureText(beats[idx]).width;
+    const y = height - Math.round(height * 0.08);
+    ctx.fillStyle = panel;
+    ctx.fillRect((width - w) / 2 - 22 * S, y - 46 * S, w + 44 * S, 64 * S);
+    ctx.fillStyle = ink;
+    ctx.textAlign = "center";
+    ctx.fillText(beats[idx], width / 2, y);
+    ctx.textAlign = "left";
+  }
+  if (props.footer) {
+    ctx.font = `400 ${Math.round(26 * S)}px sans-serif`;
+    ctx.fillStyle = ink;
+    ctx.fillText(props.footer, Math.round(width * 0.06), height - Math.round(36 * S));
+  }
+  ctx.restore();
+}
+
+export function renderFrame(ctx, o) {
+  if (!THREE || !modelRoot) throw new Error("scene-player: init() did not load the model");
+  const { width, height, t, duration } = o;
+  const f = frameState({ t, duration });
+
+  // Absolute-time pose: set the mixer clock from t alone, so seeking to a
+  // frame renders the same pose however the render was sliced.
+  if (mixer) {
+    const longest = Math.max(...clips.map((c) => c.duration), 0);
+    mixer.setTime(animationTime(t, longest));
+  }
+
+  // The cyan grid follows the moving surface: it tracks the model's
+  // animated bounding box in x/z and sits at its lowest point.
+  if (grid) {
+    const box = new THREE.Box3().setFromObject(modelRoot);
+    const centre = box.getCenter(new THREE.Vector3());
+    grid.position.set(centre.x, Math.min(0, box.min.y) - 0.01, centre.z);
+  }
+
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  camera.position.set(f.camera[0], f.camera[1], f.camera[2]);
+  camera.lookAt(f.lookAt[0], f.lookAt[1], f.lookAt[2]);
+  renderer.render(scene, camera);
+  ctx.drawImage(off, 0, 0, width, height);
+  drawContentProps(ctx, o);
+}

@@ -358,6 +358,39 @@
       ]
     },
     {
+      "id": "scene-player",
+      "version": "0.1.0",
+      "title": "Scene Player",
+      "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, absolute-time animation, camera tracks, seeded rendering, neutral lighting, emissive cyan grid.",
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.1.0.zip",
+      "sha256": "a3d9a6105a66cb221fc56d2d9443cb55da446d7b63312fc62bf89c4b6f88bf45",
+      "size_bytes": 223342,
+      "license": "MIT",
+      "recipes": [
+        {
+          "id": "scene-player",
+          "pack": "scene-player",
+          "version": "0.1.0",
+          "title": "Scene Player",
+          "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, absolute-time animation, camera tracks, seeded rendering, neutral lighting, emissive cyan grid.",
+          "contract": "canvas-frame",
+          "tags": [
+            "three.js",
+            "gltf",
+            "glb",
+            "3d",
+            "offline"
+          ],
+          "shapes": [
+            "9:16",
+            "16:9"
+          ],
+          "default_fps": 24,
+          "license": "MIT"
+        }
+      ]
+    },
+    {
       "id": "vfx-and-foley",
       "version": "0.2.1",
       "title": "VFX and Foley",
