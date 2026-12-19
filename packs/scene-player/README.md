@@ -47,3 +47,43 @@ stay in asset units (metres for the facet#127 fixture).
 
 Standard long-form props (`duration`/`durationSeconds`, `title`,
 `subtitle`, `beats`, `footer`) behave as in every pack (facet#100).
+
+## Directing: cuts, time, subjects, lenses, paths (facet-recipes#13)
+
+The director layer is a set of optional props, all sampled absolutely —
+a shuffled seek lands on the same pose as a sequential play, and none
+of them changes a render that does not use them:
+
+- `cuts: [{clip, from, to, clipIn?, cameraTrack?, lookTrack?}]` — a cut
+  timeline over the source timeline. Each shot plays exactly its named
+  clip at the shot's clip-local time; per-shot camera/look tracks win
+  over the subject and default tracks. Unknown clip names fail in
+  `init()`.
+- `timeRemap: [{from, to, rate}]` — contiguous rate segments over the
+  source duration (`rate: 0.25` is quarter-speed slow motion). Segment
+  boundaries preserve position exactly: the pose at a boundary is the
+  source pose there, from either side.
+- `subject: {track, cameraOffset?, lookOffset?}` — subject tracking:
+  the camera and lookAt tracks follow the subject's key track at fixed
+  offsets.
+- `lens: {focal}` or `lens: {keys: [{t, focal}]}` — lens control in
+  millimetres, mapped to vertical field of view (24 mm sensor).
+- `objectPaths: {nodeName: [keys]}` — named model nodes ride key
+  tracks in model space, applied after the animation pose each frame.
+  Unknown node names fail in `init()`.
+
+Coupled motion (an actor carrying a ball, a pass, a reception) is baked
+once into a plain key track by `bakeCoupledMotion` in
+`player-core.mjs` — the coupling is resolved a single time, with exact
+stitch keys on the carriers, and playback only samples the bake.
+Review-side checks live in the same core: `evaluateContactTargets`
+(declared joint↔object contacts), `checkOcclusion` (is the ball visible
+from the camera?), `detectFootSlide` and `reviewShot` (planted-foot
+slide + obscured ball over sampled frames).
+
+The worked example is `scene-player/football-example.mjs`: two actors
+exchange a moving ball across a cut, with a slow-motion pass, subject
+tracking, lens keys and contact targets — exercised end to end by the
+acceptance tests in `scene-player/check.mjs`. Football's own rules
+(goal line, scoreboard, net) live in that example layer, not in the
+player.

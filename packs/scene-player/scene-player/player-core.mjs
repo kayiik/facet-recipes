@@ -120,3 +120,224 @@ export function requireResourceURL(url, modelURL) {
   if (url === modelURL || url.startsWith("data:") || url.startsWith("blob:")) return url;
   throw new Error(`scene-player: external GLB resource refused (offline only): ${url}`);
 }
+
+// ---------------------------------------------------------------------------
+// Director layer (facet-recipes#13, M4.1): contact targets, subject
+// tracking, object paths, occlusion checks, lens controls, time remapping
+// and cut continuity. Everything here is a pure absolute-time function of
+// its inputs — no accumulation, no hidden state — so a shuffled seek lands
+// on exactly the sequential pose, and coupled motion is baked once into a
+// plain key track that playback only ever samples.
+// ---------------------------------------------------------------------------
+
+const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+export function distance(a, b) { return vLen(vSub(a, b)); }
+
+// Scalar keys with the same smoothstep shape as sampleTrack, for lens
+// focal lengths and other one-dimensional controls.
+export function sampleScalarTrack(keys, t) {
+  if (!keys.length) throw new Error("scalar track: no keys");
+  if (t <= keys[0].t) return keys[0].v;
+  const last = keys[keys.length - 1];
+  if (t >= last.t) return last.v;
+  const i = keys.findIndex((k) => k.t >= t);
+  const a = keys[i - 1], b = keys[i];
+  const u = clamp01((t - a.t) / ((b.t - a.t) || 1));
+  const s = u * u * (3 - 2 * u);
+  return a.v + (b.v - a.v) * s;
+}
+
+// Time remapping: the output timeline plays the source timeline through
+// contiguous rate segments (rate 0.25 = quarter-speed slow motion). The
+// segment map is integrated once at creation; remapTime is then a pure
+// lookup. Because adjacent segments share their boundary source time by
+// construction, a slow-motion segment preserves positions at both of its
+// boundaries exactly — the pose at the boundary is the source pose there,
+// approached from either side.
+export function createTimeRemap(segments = [], duration) {
+  if (!(duration > 0)) throw new Error("time remap: duration must be > 0");
+  const segs = segments.length ? segments : [{ from: 0, to: duration, rate: 1 }];
+  let out = 0;
+  const built = segs.map((s, i) => {
+    if (!(s.rate > 0)) throw new Error(`time remap: segment ${i} rate must be > 0`);
+    if (!(s.to > s.from)) throw new Error(`time remap: segment ${i} must end after it starts`);
+    if (i === 0 && s.from !== 0) throw new Error("time remap: first segment must start at 0");
+    if (i > 0 && s.from !== segs[i - 1].to) throw new Error(`time remap: segment ${i} must start where segment ${i - 1} ends`);
+    const seg = { from: s.from, to: s.to, rate: s.rate, outFrom: out, outTo: out + (s.to - s.from) / s.rate };
+    out = seg.outTo;
+    return seg;
+  });
+  if (built[built.length - 1].to !== duration) throw new Error("time remap: segments must cover the full duration");
+  return { duration, outputDuration: out, segments: built };
+}
+export function remapTime(remap, outT) {
+  const t = Math.min(Math.max(outT, 0), remap.outputDuration);
+  const seg = remap.segments.find((s) => t <= s.outTo) ?? remap.segments[remap.segments.length - 1];
+  return seg.from + (t - seg.outFrom) * seg.rate;
+}
+export function remapSourceTime(remap, sourceT) {
+  const t = Math.min(Math.max(sourceT, 0), remap.duration);
+  const seg = remap.segments.find((s) => t <= s.to) ?? remap.segments[remap.segments.length - 1];
+  return seg.outFrom + (t - seg.from) / seg.rate;
+}
+
+// Cut timelines: contiguous shots partition the source timeline. Each shot
+// names the clip that plays over its source range and where inside that
+// clip the range starts (clipIn defaults to from). timelineState resolves
+// a source time to its shot and clip-local time — a pure lookup, so the
+// pose at a cut is defined from both sides and a seek across the cut is
+// identical to playing through it.
+export function createTimeline(shots = []) {
+  if (!shots.length) throw new Error("timeline: at least one shot is required");
+  const built = shots.map((s, i) => {
+    if (!s.clip || typeof s.clip !== "string") throw new Error(`timeline: shot ${i} must name a clip`);
+    if (!(s.to > s.from)) throw new Error(`timeline: shot ${i} must end after it starts`);
+    if (i === 0 && s.from !== 0) throw new Error("timeline: first shot must start at 0");
+    if (i > 0 && s.from !== shots[i - 1].to) throw new Error(`timeline: shot ${i} must start where shot ${i - 1} ends`);
+    return { clip: s.clip, from: s.from, to: s.to, clipIn: s.clipIn ?? s.from, cameraTrack: s.cameraTrack, lookTrack: s.lookTrack };
+  });
+  return { duration: built[built.length - 1].to, shots: built };
+}
+export function timelineState(timeline, sourceT) {
+  const t = Math.min(Math.max(sourceT, 0), timeline.duration);
+  const index = timeline.shots.findIndex((s) => t < s.to);
+  const i = index === -1 ? timeline.shots.length - 1 : index;
+  const shot = timeline.shots[i];
+  return { index: i, shot, clip: shot.clip, clipTime: shot.clipIn + (t - shot.from), sourceTime: t };
+}
+// The position gap at every cut, given a per-shot position sampler
+// (shotIndex, sourceTime) -> [x,y,z]. A continuous exchange has ~0 gaps;
+// a broken one is reported, not hidden.
+export function cutGaps(timeline, sampleShot) {
+  const gaps = [];
+  for (let i = 0; i + 1 < timeline.shots.length; i++) {
+    const at = timeline.shots[i].to;
+    gaps.push({ at, gap: distance(sampleShot(i, at), sampleShot(i + 1, at)) });
+  }
+  return gaps;
+}
+
+// Coupled motion, baked once: an object (the ball) is carried by a joint
+// until releaseAt, flies an arc to the receiving joint, and is carried by
+// that joint from receiveAt. The coupling is resolved a single time into
+// a plain key track on the frame grid, with exact stitch keys at the
+// release and receive instants whose positions are the carriers' own
+// positions there — so the flight starts and ends exactly on the actors,
+// and playback afterwards is ordinary absolute sampling of the bake.
+// carrier / receiver: (t) -> [x,y,z] position functions (e.g. sampled
+// joint tracks). arcHeight: apex height of the flight arc above the
+// straight line between the stitch points (0 = straight).
+export function bakeCoupledMotion({ fps, duration, carrier, releaseAt, receiver, receiveAt, arcHeight = 0 }) {
+  if (!(fps > 0) || !(duration > 0)) throw new Error("coupled bake: fps and duration must be > 0");
+  if (!(releaseAt >= 0 && receiveAt > releaseAt && receiveAt <= duration)) {
+    throw new Error("coupled bake: need 0 <= releaseAt < receiveAt <= duration");
+  }
+  if (typeof carrier !== "function" || typeof receiver !== "function") {
+    throw new Error("coupled bake: carrier and receiver must be position functions");
+  }
+  const p0 = carrier(releaseAt);
+  const p1 = receiver(receiveAt);
+  const flight = (t) => {
+    const u = (t - releaseAt) / (receiveAt - releaseAt);
+    return [
+      p0[0] + (p1[0] - p0[0]) * u,
+      p0[1] + (p1[1] - p0[1]) * u + 4 * arcHeight * u * (1 - u),
+      p0[2] + (p1[2] - p0[2]) * u,
+    ];
+  };
+  const posAt = (t) => (t < releaseAt ? carrier(t) : t > receiveAt ? receiver(t) : flight(t));
+  const times = new Set();
+  const steps = Math.round(duration * fps);
+  for (let i = 0; i <= steps; i++) times.add(i / fps);
+  times.add(releaseAt); times.add(receiveAt);
+  const keys = [...times].sort((a, b) => a - b).map((t) => ({ t, v: posAt(t) }));
+  return { keys, releaseAt, receiveAt };
+}
+
+// Contact targets: declared (joint, object, at, tolerance) expectations,
+// evaluated against a position resolver (name, t) -> [x,y,z]. A target
+// hits when the joint is within tolerance of the object at that instant.
+export function evaluateContactTargets(targets = [], positionAt) {
+  if (typeof positionAt !== "function") throw new Error("contact targets: positionAt resolver is required");
+  return targets.map((tg) => {
+    const d = distance(positionAt(tg.joint, tg.at), positionAt(tg.object, tg.at));
+    return { joint: tg.joint, object: tg.object, at: tg.at, tolerance: tg.tolerance, distance: d, hit: d <= tg.tolerance };
+  });
+}
+
+// Subject tracking: derive the camera and lookAt tracks that follow a
+// subject's (already absolute) track at fixed offsets, so the camera
+// keeps the subject framed however the subject moves.
+export function offsetTrack(keys, offset = [0, 0, 0]) {
+  return keys.map((k) => ({ t: k.t, v: [k.v[0] + offset[0], k.v[1] + offset[1], k.v[2] + offset[2]] }));
+}
+export function subjectTracks(subjectKeys, { cameraOffset = [3, 1.5, 4], lookOffset = [0, 0, 0] } = {}) {
+  return { cameraTrack: offsetTrack(subjectKeys, cameraOffset), lookTrack: offsetTrack(subjectKeys, lookOffset) };
+}
+
+// Lens controls: focal length (mm) to vertical field of view (degrees)
+// for a sensor of the given height (24 mm = full frame). Lens keys are
+// sampled with the scalar track, so a zoom is as seek-stable as a dolly.
+export function focalToFov(focalMm, sensorHeightMm = 24) {
+  if (!(focalMm > 0)) throw new Error("lens: focal length must be > 0");
+  return (2 * Math.atan(sensorHeightMm / 2 / focalMm) * 180) / Math.PI;
+}
+export function sampleLens(lensKeys, t) {
+  const focal = sampleScalarTrack(lensKeys, t);
+  return { focal, fov: focalToFov(focal) };
+}
+
+// Occlusion: is the target visible from the camera, or does an occluder
+// sphere cross the view segment before the target? The target's own
+// radius is allowed: an occluder only counts if it reaches the segment
+// strictly before the target surface.
+export function checkOcclusion(cameraPos, targetPos, targetRadius = 0, occluders = []) {
+  const seg = vSub(targetPos, cameraPos);
+  const len = vLen(seg);
+  if (!(len > 0)) return { obscured: false, by: null, clearance: 0 };
+  const dir = [seg[0] / len, seg[1] / len, seg[2] / len];
+  let best = null;
+  occluders.forEach((o, i) => {
+    const toC = vSub(o.center, cameraPos);
+    const along = toC[0] * dir[0] + toC[1] * dir[1] + toC[2] * dir[2];
+    if (along <= 0 || along >= len - targetRadius) return;
+    const closest = [cameraPos[0] + dir[0] * along, cameraPos[1] + dir[1] * along, cameraPos[2] + dir[2] * along];
+    const d = distance(closest, o.center);
+    if (d < o.radius && (best === null || along < best.along)) best = { by: i, along, clearance: o.radius - d };
+  });
+  return best ? { obscured: true, by: best.by, clearance: best.clearance } : { obscured: false, by: null, clearance: 0 };
+}
+
+// Review checks over sampled frames: frames are plain data
+// ({t, joints: {name: [x,y,z]}, ball: [x,y,z], camera: [x,y,z]}), so the
+// review runs identically on baked tracks, test fixtures or decoded
+// renders. A planted foot must not move inside its plant window; a ball
+// must stay visible from the shot's camera.
+//   plant: {joint, from, to} — the window the joint is planted.
+//   occluders: [{center, radius}] spheres, or (t) -> such a list.
+export function detectFootSlide(frames, plant, tolerance) {
+  const inside = frames.filter((f) => f.t >= plant.from && f.t <= plant.to && f.joints && f.joints[plant.joint]);
+  if (!inside.length) throw new Error("foot slide: no frames inside the plant window for that joint");
+  const base = inside[0].joints[plant.joint];
+  let maxDrift = 0, at = inside[0].t;
+  for (const f of inside) {
+    const d = distance(f.joints[plant.joint], base);
+    if (d > maxDrift) { maxDrift = d; at = f.t; }
+  }
+  return { joint: plant.joint, from: plant.from, to: plant.to, maxDrift, at, slide: maxDrift > tolerance, tolerance };
+}
+export function reviewShot({ frames, plant, slideTolerance = 0.01, occluders = [], ballRadius = 0 }) {
+  const problems = [];
+  if (plant) {
+    const s = detectFootSlide(frames, plant, slideTolerance);
+    if (s.slide) problems.push({ kind: "foot-slide", joint: s.joint, maxDrift: s.maxDrift, at: s.at, tolerance: slideTolerance });
+  }
+  for (const f of frames) {
+    if (!f.ball || !f.camera) continue;
+    const occ = typeof occluders === "function" ? occluders(f.t) : occluders;
+    const r = checkOcclusion(f.camera, f.ball, ballRadius, occ);
+    if (r.obscured) problems.push({ kind: "ball-obscured", at: f.t, by: r.by });
+  }
+  return { problems, ok: problems.length === 0 };
+}

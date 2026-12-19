@@ -14,7 +14,7 @@
 // Three.js mints UUIDs from it, so init() swaps in a seeded PRNG before the
 // dynamic import. The loopback recipe server serves this directory, so the
 // staged model loads offline with external networking blocked.
-import { animationTime, frameState, modelScale, requireModel, requireResourceURL, seededRandom, selectClips } from "./player-core.mjs";
+import { animationTime, createTimeline, createTimeRemap, frameState, modelScale, remapTime, requireModel, requireResourceURL, sampleLens, sampleTrack, seededRandom, selectClips, subjectTracks, timelineState } from "./player-core.mjs";
 
 export const meta = {
   id: "scene-player",
@@ -35,6 +35,12 @@ let mixer = null;
 let clips = [];
 let grid = null;
 let look = "cyan-grid";
+// Director layer (facet-recipes#13): all optional, all parsed in init()
+// from props and sampled absolutely in renderFrame(). With none of them
+// present the player behaves exactly as before.
+let director = null;   // { remap, timeline, lensKeys, cameraTrack, lookTrack }
+let clipActions = new Map(); // clip name -> AnimationAction (cut timelines)
+let objectPaths = [];  // [{ node, keys }] — named nodes driven by tracks
 
 // cyan-body look (facet#127): fine, luminous cyan lines wrapping the
 // body itself — head, torso and limbs — against the dark background, with
@@ -93,6 +99,7 @@ export async function init(ctx, o) {
   // Fresh state per init: a second look/model in the same context must not
   // inherit the previous mixer, grid, or model.
   modelRoot = null; mixer = null; clips = []; grid = null;
+  director = null; clipActions = new Map(); objectPaths = [];
 
   Math.random = seededRandom(hashSeed32(seed));
   THREE = await import("./three.module.min.js");
@@ -132,9 +139,58 @@ export async function init(ctx, o) {
     throw new Error(`scene-player: could not load staged model ${modelPath} — failing before encoding (${err && err.message ? err.message : err})`);
   }
   modelRoot = gltf.scene;
+  // Director layer (facet-recipes#13): parse the optional directing props
+  // now, so a malformed cut, remap, lens, subject or object path fails in
+  // init(), before any frame is encoded — never mid-render.
+  director = { remap: null, timeline: null, lensKeys: null, cameraTrack: null, lookTrack: null };
+  if (props.timeRemap !== undefined) {
+    director.remap = createTimeRemap(props.timeRemap, o.duration ?? meta.duration);
+  }
+  if (props.subject !== undefined) {
+    if (!props.subject || !Array.isArray(props.subject.track)) {
+      throw new Error("scene-player: subject.track must be a key track — failing before encoding");
+    }
+    const st = subjectTracks(props.subject.track, {
+      cameraOffset: props.subject.cameraOffset ?? [3, 1.5, 4],
+      lookOffset: props.subject.lookOffset ?? [0, 0, 0],
+    });
+    director.cameraTrack = st.cameraTrack;
+    director.lookTrack = st.lookTrack;
+  }
+  if (props.lens !== undefined) {
+    const keys = Array.isArray(props.lens?.keys) ? props.lens.keys
+      : typeof props.lens?.focal === "number" ? [{ t: 0, v: props.lens.focal }]
+      : null;
+    if (!keys || !keys.length) throw new Error("scene-player: lens needs a focal or focal keys — failing before encoding");
+    director.lensKeys = keys.map((k) => ({ t: k.t, v: k.v ?? k.focal }));
+    sampleLens(director.lensKeys, 0); // validate focal values up front
+  }
   // Only the declared clip(s) play (facet#127): alternative takes in one
   // GLB must not blend. Throws in init() for an undeclared multi-clip GLB.
-  clips = selectClips(gltf.animations || [], props);
+  // With a cut timeline, the shots are the declaration: every shot's clip
+  // must exist, and exactly those clips load.
+  if (props.cuts !== undefined) {
+    const names = (gltf.animations || []).map((c) => c.name);
+    for (const s of props.cuts) {
+      if (!names.includes(s.clip)) {
+        throw new Error(`scene-player: cut names unknown clip ${JSON.stringify(s.clip)} — failing before encoding`);
+      }
+    }
+    director.timeline = createTimeline(props.cuts);
+    const wanted = [...new Set(props.cuts.map((s) => s.clip))];
+    clips = (gltf.animations || []).filter((c) => wanted.includes(c.name));
+  } else {
+    clips = selectClips(gltf.animations || [], props);
+  }
+  if (props.objectPaths !== undefined) {
+    for (const [name, keys] of Object.entries(props.objectPaths)) {
+      let node = null;
+      gltf.scene.traverse((n) => { if (n.name === name) node = n; });
+      if (!node) throw new Error(`scene-player: objectPaths names unknown node ${JSON.stringify(name)} — failing before encoding`);
+      if (!Array.isArray(keys) || !keys.length) throw new Error(`scene-player: objectPaths ${JSON.stringify(name)} needs a key track — failing before encoding`);
+      objectPaths.push({ node, keys });
+    }
+  }
 
   if (look === "cyan-body") applyCyanBody(modelRoot);
 
@@ -154,7 +210,11 @@ export async function init(ctx, o) {
 
   if (clips.length) {
     mixer = new THREE.AnimationMixer(gltf.scene);
-    for (const clip of clips) mixer.clipAction(clip).play();
+    for (const clip of clips) {
+      const action = mixer.clipAction(clip);
+      clipActions.set(clip.name, action);
+      action.play();
+    }
   }
 
   if (look === "cyan-body") {
@@ -240,15 +300,47 @@ function animatedBox(root) {
 export function renderFrame(ctx, o) {
   if (!THREE || !modelRoot) throw new Error("scene-player: init() did not load the model");
   const { width, height, t, duration } = o;
-  const f = frameState({ t, duration });
+  // Director layer (facet-recipes#13): output time maps to source
+  // (content) time through the time remap; a cut timeline then resolves
+  // the source time to one shot's clip at its clip-local time. With
+  // neither prop present srcT === t and the frame is exactly the
+  // historical one.
+  const srcT = director?.remap ? remapTime(director.remap, t) : t;
+  const srcDuration = director?.remap ? director.remap.duration : duration;
+  let activeClip = null, clipTime = srcT, shot = null;
+  if (director?.timeline) {
+    const st = timelineState(director.timeline, srcT);
+    shot = st.shot; activeClip = st.clip; clipTime = st.clipTime;
+  }
+  const f = frameState({
+    t: srcT, duration: srcDuration,
+    cameraTrack: shot?.cameraTrack ?? director?.cameraTrack ?? undefined,
+    lookTrack: shot?.lookTrack ?? director?.lookTrack ?? undefined,
+  });
 
-  // Absolute-time pose: set the mixer clock from t alone, so seeking to a
-  // frame renders the same pose however the render was sliced.
+  // Absolute-time pose: set the mixer clock from the (possibly remapped,
+  // possibly cut-local) time alone, so seeking to a frame renders the
+  // same pose however the render was sliced.
   if (mixer) {
-    // Clock from the selected clip(s) only: a direct seek to t lands on
-    // the declared take's pose at t, however the render was sliced.
-    const longest = Math.max(...clips.map((c) => c.duration), 0);
-    mixer.setTime(animationTime(t, longest));
+    if (activeClip) {
+      // Cut: only the shot's clip applies this frame; setTime poses it
+      // at the shot's clip-local time.
+      for (const [name, action] of clipActions) action.enabled = name === activeClip;
+      const clip = clips.find((c) => c.name === activeClip);
+      mixer.setTime(animationTime(clipTime, clip ? clip.duration : 0));
+    } else {
+      // Clock from the selected clip(s) only: a direct seek lands on
+      // the declared take's pose at that time.
+      const longest = Math.max(...clips.map((c) => c.duration), 0);
+      mixer.setTime(animationTime(srcT, longest));
+    }
+  }
+
+  // Object paths: named nodes ride their tracks (model space), applied
+  // after the mixer pose so a path overrides the channel it replaces.
+  for (const p of objectPaths) {
+    const v = sampleTrack(p.keys, srcT);
+    p.node.position.set(v[0], v[1], v[2]);
   }
 
   // The cyan grid follows the moving surface: it tracks the model's
@@ -259,6 +351,7 @@ export function renderFrame(ctx, o) {
     grid.position.set(centre.x, Math.min(0, box.min.y) - 0.01, centre.z);
   }
 
+  if (director?.lensKeys) camera.fov = sampleLens(director.lensKeys, srcT).fov;
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
   camera.position.set(f.camera[0], f.camera[1], f.camera[2]);

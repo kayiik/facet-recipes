@@ -359,20 +359,20 @@
     },
     {
       "id": "scene-player",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "Scene Player",
-      "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, emissive cyan grid or cyan body lines.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.2.0.zip",
-      "sha256": "8f057616d610975e314003eb836c4a44ed8c78609a5de3821a3f4b04f3d4cba3",
-      "size_bytes": 227745,
+      "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, emissive cyan grid or cyan body lines, plus a director layer (cuts, time remap, subject tracking, lens, object paths, contact/occlusion review checks).",
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.3.0.zip",
+      "sha256": "aed961025419dc3b941aca9a385e753c61dd828c41518c33e647e9a50ba3956a",
+      "size_bytes": 240738,
       "license": "MIT",
       "recipes": [
         {
           "id": "scene-player",
           "pack": "scene-player",
-          "version": "0.2.0",
+          "version": "0.3.0",
           "title": "Scene Player",
-          "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, cyan grid floor or cyan body-lines look.",
+          "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, cyan grid floor or cyan body-lines look, plus a director layer (contact targets, subject tracking, object paths, occlusion checks, lens controls, time remapping, cut continuity, coupled motion baked once).",
           "contract": "canvas-frame",
           "tags": [
             "three.js",

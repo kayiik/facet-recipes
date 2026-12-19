@@ -78,6 +78,32 @@
           "preserve"
         ],
         "type": "string"
+      },
+      "cuts": {
+        "description": "Cut timeline (facet-recipes#13): contiguous shots over the source timeline, [{clip, from, to, clipIn?, cameraTrack?, lookTrack?}]. Each shot plays exactly its named clip at the shot's clip-local time; per-shot camera/look tracks override the subject/default tracks. Every named clip must exist or init fails before encoding.",
+        "items": {
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "timeRemap": {
+        "description": "Time remap (facet-recipes#13): contiguous rate segments over the source duration, [{from, to, rate}] (rate 0.25 = quarter-speed slow motion). Boundaries preserve position exactly; sampling stays absolute, so shuffled seeks match sequential poses.",
+        "items": {
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "subject": {
+        "description": "Subject tracking (facet-recipes#13): {track, cameraOffset?, lookOffset?} — the camera and lookAt tracks follow the subject's key track at fixed offsets.",
+        "type": "object"
+      },
+      "lens": {
+        "description": "Lens control (facet-recipes#13): {focal: mm} for a fixed lens or {keys: [{t, focal}]} for a zoom over source time; focal length maps to vertical fov for a 24 mm sensor.",
+        "type": "object"
+      },
+      "objectPaths": {
+        "description": "Object paths (facet-recipes#13): {nodeName: keyTrack} — named model nodes ride the given tracks in model space, applied after the animation pose each frame. An unknown node name fails in init, before encoding.",
+        "type": "object"
       }
     },
     "required": [
@@ -90,7 +116,7 @@
     "9:16",
     "16:9"
   ],
-  "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, cyan grid floor or cyan body-lines look.",
+  "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, cyan grid floor or cyan body-lines look, plus a director layer (contact targets, subject tracking, object paths, occlusion checks, lens controls, time remapping, cut continuity, coupled motion baked once).",
   "tags": [
     "three.js",
     "gltf",
@@ -99,5 +125,5 @@
     "offline"
   ],
   "title": "Scene Player",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }
