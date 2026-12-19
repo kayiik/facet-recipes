@@ -26,10 +26,24 @@ export function __sample() {
   modelRoot.updateMatrixWorld(true);
   let toe = null, thigh = null;
   modelRoot.traverse((n) => { if (n.name === "toe_R") toe = n; if (n.name === "thigh_R") thigh = n; });
-  const tp = toe.getWorldPosition(new THREE.Vector3());
-  const tq = thigh.quaternion; // local (joint) rotation
+  const tp = toe ? toe.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+  const tq = thigh ? thigh.quaternion : new THREE.Quaternion(); // local (joint) rotation
   const e = new THREE.Euler().setFromQuaternion(tq, "XYZ");
-  return { toe: [tp.x, tp.y, tp.z], scale: modelRoot.scale.x, thighDeg: [e.x * 180 / Math.PI, e.y * 180 / Math.PI, e.z * 180 / Math.PI] };
+  // Moving-ball overlay check: if the model has a rigid mesh named
+  // "ball", report its world position and its wireframe overlay's. The
+  // overlay must track the solid exactly, frame by frame.
+  let ball = null, wire = null;
+  modelRoot.traverse((n) => {
+    if (n.name === "ball" && n.isMesh && !n.material.wireframe) ball = n;
+    if (n.isMesh && n.material && n.material.wireframe) wire = wire || n;
+  });
+  const out = { toe: [tp.x, tp.y, tp.z], scale: modelRoot.scale.x, thighDeg: [e.x * 180 / Math.PI, e.y * 180 / Math.PI, e.z * 180 / Math.PI] };
+  if (ball) {
+    const bp = ball.getWorldPosition(new THREE.Vector3());
+    out.ball = [bp.x, bp.y, bp.z];
+    if (wire) { const wp = wire.getWorldPosition(new THREE.Vector3()); out.wire = [wp.x, wp.y, wp.z]; }
+  }
+  return out;
 }
 `);
 
@@ -137,6 +151,6 @@ for (let f = 0; f < FRAMES; f++) {
 }
 // Undo the player's display scale: positions are holder-scaled, so divide
 // the (already scale-carrying) coordinates by the holder scale to get metres.
-const metres = a.map((s) => ({ toe: s.toe.map((v) => v / s.scale), thighDeg: s.thighDeg, scale: s.scale }));
+const metres = a.map((s) => ({ toe: s.toe.map((v) => v / s.scale), thighDeg: s.thighDeg, scale: s.scale, ...(s.ball ? { ball: s.ball, wire: s.wire } : {}) }));
 console.log(JSON.stringify({ scale: a[0].scale, seekAgree, oooAgree, frames: metres }));
 rmSync(stage, { recursive: true, force: true });

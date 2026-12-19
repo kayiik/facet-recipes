@@ -41,8 +41,11 @@ let look = "cyan-grid";
 // no floor. Each mesh keeps a near-black body material (so the body's own
 // surface occludes the far-side lines) and gains a wireframe overlay on
 // the *same* geometry. A skinned overlay binds the same skeleton, so the
-// lines deform with the skin under the mixer exactly as the body does; a
-// rigid overlay copies the mesh transform beside it.
+// lines deform with the skin under the mixer exactly as the body does.
+// A rigid overlay is an identity-transform *child* of its mesh: a sibling
+// with a copied transform froze in place when a clip animated the mesh
+// node itself (the moving-ball defect, facet-recipes PR #17), while a
+// child inherits the node's animation exactly.
 function applyCyanBody(root) {
   const wireMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: 0.9 });
   const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0b0e11, roughness: 0.9, metalness: 0 });
@@ -54,15 +57,16 @@ function applyCyanBody(root) {
     if (mesh.isSkinnedMesh) {
       overlay = new THREE.SkinnedMesh(mesh.geometry, wireMat);
       overlay.bind(mesh.skeleton, mesh.bindMatrix);
+      overlay.position.copy(mesh.position);
+      overlay.quaternion.copy(mesh.quaternion);
+      overlay.scale.copy(mesh.scale);
+      if (mesh.parent) mesh.parent.add(overlay);
     } else {
       overlay = new THREE.Mesh(mesh.geometry, wireMat);
+      mesh.add(overlay);
     }
-    overlay.position.copy(mesh.position);
-    overlay.quaternion.copy(mesh.quaternion);
-    overlay.scale.copy(mesh.scale);
     overlay.frustumCulled = false;
     mesh.frustumCulled = false;
-    if (mesh.parent) mesh.parent.add(overlay);
   }
 }
 

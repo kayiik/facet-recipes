@@ -27,6 +27,9 @@ if (!hero) { console.error("usage: node pose-check.mjs <hero.gltf>  (facet fixtu
 
 const work = mkdtempSync(path.join(tmpdir(), "pose-check-"));
 execFileSync("python3", [path.join(here, "pack_glb.py"), hero, work], { stdio: "inherit" });
+// Optional moving-ball regression (facet ball fixture beside the hero):
+// BALL_GLTF=... or a ball.gltf next to the hero fixture.
+const ballGltf = process.env.BALL_GLTF || path.join(path.dirname(hero), "ball.gltf");
 
 function run(glb, props) {
   const out = execFileSync("node", [path.join(here, "harness.mjs"), recipeDir, path.join(work, glb), JSON.stringify(props), "60"], { encoding: "utf8", maxBuffer: 1 << 26 });
@@ -63,5 +66,29 @@ compare(preserved, kickOnly, "clip=kick + scale=preserve == kick-only (metres)")
 checkSeeks(kickOnly, "kick-only");
 checkSeeks(selected, "clip=kick on multi-clip");
 checkSeeks(preserved, "clip=kick + scale=preserve");
+
+// Moving rigid prop: with look "cyan-body", the ball's wire overlay must
+// track the solid while the mesh node itself translates 0 -> 1 m over
+// 1 s. (The sibling-overlay version froze the wire at x = 0.)
+import { existsSync } from "node:fs";
+if (existsSync(ballGltf)) {
+  execFileSync("python3", [path.join(here, "pack_ball.py"), ballGltf, path.join(work, "ball-move.glb")], { stdio: "inherit" });
+  const ball = run("ball-move.glb", { look: "cyan-body", scale: "preserve" });
+  let ballOk = true, worst = 0;
+  const expect = { 0: 0, 15: 0.25, 30: 0.5, 45: 0.75, 10: 1 / 6 };
+  for (const [f, want] of Object.entries(expect)) {
+    const s = ball.frames[Number(f)];
+    if (!s.ball || !s.wire) { ballOk = false; console.log(`FAIL ball frame ${f}: solid/wire sample missing`); continue; }
+    const track = Math.hypot(...s.ball.map((v, i) => v - s.wire[i]));
+    const dx = s.ball[0] - ball.frames[0].ball[0];
+    worst = Math.max(worst, track);
+    if (track > 1e-6 || Math.abs(dx - want) > 1e-3) ballOk = false;
+    console.log(`${track <= 1e-6 && Math.abs(dx - want) <= 1e-3 ? "PASS" : "FAIL"} ball frame ${f}: solid dx ${dx.toFixed(3)} m (want ${want.toFixed(3)}), wire-to-solid gap ${track.toFixed(6)} m`);
+  }
+  if (!ballOk) failures++;
+  console.log(`${ballOk ? "PASS" : "FAIL"} moving-ball overlay tracks the solid (worst gap ${worst.toFixed(6)} m)`);
+} else {
+  console.log(`ball regression skipped: no ball fixture at ${ballGltf}`);
+}
 if (failures) { console.error(`${failures} pose check(s) FAILED`); process.exit(1); }
 console.log("pose checks passed");

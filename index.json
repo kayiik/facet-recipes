@@ -363,8 +363,8 @@
       "title": "Scene Player",
       "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, emissive cyan grid or cyan body lines.",
       "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.2.0.zip",
-      "sha256": "c98a01dd5fbd6e9de2e411b6847f6d8e96833452b8088a722d574bbea04a0800",
-      "size_bytes": 227642,
+      "sha256": "8f057616d610975e314003eb836c4a44ed8c78609a5de3821a3f4b04f3d4cba3",
+      "size_bytes": 227745,
       "license": "MIT",
       "recipes": [
         {
