@@ -38,7 +38,7 @@ let look = "cyan-grid";
 // Director layer (facet-recipes#13): all optional, all parsed in init()
 // from props and sampled absolutely in renderFrame(). With none of them
 // present the player behaves exactly as before.
-let director = null;   // { remap, timeline, lensKeys, cameraTrack, lookTrack }
+let director = null;   // { remap, timeline, sourceDuration, lensKeys, cameraTrack, lookTrack }
 let clipActions = new Map(); // clip name -> AnimationAction (cut timelines)
 let objectPaths = [];  // [{ node, keys }] — named nodes driven by tracks
 
@@ -142,9 +142,21 @@ export async function init(ctx, o) {
   // Director layer (facet-recipes#13): parse the optional directing props
   // now, so a malformed cut, remap, lens, subject or object path fails in
   // init(), before any frame is encoded — never mid-render.
-  director = { remap: null, timeline: null, lensKeys: null, cameraTrack: null, lookTrack: null };
+  director = { remap: null, timeline: null, sourceDuration: null, lensKeys: null, cameraTrack: null, lookTrack: null };
+  if (props.sourceDuration !== undefined && !(typeof props.sourceDuration === "number" && props.sourceDuration > 0)) {
+    throw new Error("scene-player: sourceDuration must be a positive number of source seconds — failing before encoding");
+  }
   if (props.timeRemap !== undefined) {
-    director.remap = createTimeRemap(props.timeRemap, o.duration ?? meta.duration);
+    // Source duration is NOT the render's output duration: the canvas
+    // runner passes the requested OUTPUT duration in o.duration (a 6 s
+    // source played through a quarter-speed segment renders 7.8 s of
+    // output), while the remap segments partition the SOURCE timeline.
+    // The source duration is therefore props.sourceDuration, or the
+    // segments' own end when unstated; createTimeRemap refuses a
+    // stated source duration the segments do not exactly cover.
+    const segs = Array.isArray(props.timeRemap) ? props.timeRemap : [];
+    const sourceDuration = props.sourceDuration ?? (segs.length ? segs[segs.length - 1].to : undefined);
+    director.remap = createTimeRemap(props.timeRemap, sourceDuration);
   }
   if (props.subject !== undefined) {
     if (!props.subject || !Array.isArray(props.subject.track)) {
@@ -177,11 +189,20 @@ export async function init(ctx, o) {
       }
     }
     director.timeline = createTimeline(props.cuts);
+    if (props.sourceDuration !== undefined && props.sourceDuration !== director.timeline.duration) {
+      throw new Error(`scene-player: sourceDuration ${props.sourceDuration} does not match the cut timeline's source duration ${director.timeline.duration} — failing before encoding`);
+    }
     const wanted = [...new Set(props.cuts.map((s) => s.clip))];
     clips = (gltf.animations || []).filter((c) => wanted.includes(c.name));
   } else {
     clips = selectClips(gltf.animations || [], props);
   }
+  // The source timeline's duration, from the directing props that define
+  // it (remap first, then the cut timeline, then the stated prop). Frame
+  // sampling below runs on source time; the render's own duration stays
+  // the OUTPUT duration the runner asked for.
+  director.sourceDuration = director.remap?.duration ?? director.timeline?.duration ?? props.sourceDuration ?? null;
+
   if (props.objectPaths !== undefined) {
     for (const [name, keys] of Object.entries(props.objectPaths)) {
       let node = null;
@@ -306,7 +327,7 @@ export function renderFrame(ctx, o) {
   // neither prop present srcT === t and the frame is exactly the
   // historical one.
   const srcT = director?.remap ? remapTime(director.remap, t) : t;
-  const srcDuration = director?.remap ? director.remap.duration : duration;
+  const srcDuration = director?.sourceDuration ?? duration;
   let activeClip = null, clipTime = srcT, shot = null;
   if (director?.timeline) {
     const st = timelineState(director.timeline, srcT);

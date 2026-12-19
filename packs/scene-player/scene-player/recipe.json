@@ -93,6 +93,11 @@
         },
         "type": "array"
       },
+      "sourceDuration": {
+        "description": "Source timeline duration in seconds (facet-recipes#13): the length of the content timeline that cuts and timeRemap partition. Distinct from the render's requested output duration — a 6 s source with a quarter-speed segment renders 7.8 s of output. When unstated it is derived from the remap segments' end or the cut timeline; when stated it must match them exactly or init fails before encoding.",
+        "exclusiveMinimum": 0,
+        "type": "number"
+      },
       "subject": {
         "description": "Subject tracking (facet-recipes#13): {track, cameraOffset?, lookOffset?} — the camera and lookAt tracks follow the subject's key track at fixed offsets.",
         "type": "object"

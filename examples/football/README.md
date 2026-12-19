@@ -23,8 +23,20 @@ Football's domain rules — goal line, scoreboard, net — are defined in
 the example module (`isGoal`, `netClamp`, `createScoreboard`,
 `recordGoal`), not in the player core.
 
-`exchange-props.json` shows the director props shape for rendering a
-staged two-actor model with the same directing (cut timeline, time
-remap, subject, lens). It is a props template: point `model` at a GLB
-staged under the installed recipe directory whose clips are named
-`a-pass` and `b-receive`.
+`exchange-props.json` is the director props for rendering the scene
+with the same directing (cut timeline, time remap with an explicit
+`sourceDuration`, subject, lens, and the baked ball track wired
+through `objectPaths` so the `Ball` node rides it on the native
+player).
+
+The model it names, `assets/two-actor-match.glb`, is a synthetic
+two-actor + ball fixture that ships inside the scene-player pack. It
+is generated deterministically — no external or private assets — by
+`scripts/scene-player-pose/generate-exchange-fixture.mjs`, which bakes
+the analytic exchange tracks above into joint keys (two-bone IK) for
+clips `a-pass` and `b-receive`, plus an `a-pass-broken` clip carrying
+a planted-foot slide as the negative control. The native acceptance
+checks in `scripts/check-scene-player-native.mjs` (run in CI) render
+the fixture through the recipe's real `init()`/`renderFrame()` and
+verify the exchange, the duration boundary and both review controls
+on the posed scene.
