@@ -117,8 +117,26 @@ for (let f = 0; f < FRAMES; f++) {
   const d = Math.hypot(a[f].toe[0] - b[f].toe[0], a[f].toe[1] - b[f].toe[1], a[f].toe[2] - b[f].toe[2]);
   if (d < 1e-9) seekAgree++;
 }
+// Fresh pass, re-initialised, that starts at frame 24 (the slice entry
+// point) and then visits the remaining frames out of order. Poses are
+// compared by frame number against the sequential pass: a pose must be a
+// pure function of t, however the render was entered or sliced.
+await recipe.init(ctx2d, { width: 270, height: 480, document: fakeDocument, seed: "pose-test", props });
+const order = [24];
+for (let f = FRAMES - 1; f >= 0; f--) if (f !== 24) order.push(f);
+for (let f = 0; f < FRAMES; f += 7) if (f !== 24 && !order.includes(f)) order.push(f);
+const ooo = new Array(FRAMES);
+for (const f of order) {
+  recipe.renderFrame(ctx2d, { width: 270, height: 480, t: f / FPS, duration: 2, props });
+  ooo[f] = recipe.__sample();
+}
+let oooAgree = 0;
+for (let f = 0; f < FRAMES; f++) {
+  const d = Math.hypot(a[f].toe[0] - ooo[f].toe[0], a[f].toe[1] - ooo[f].toe[1], a[f].toe[2] - ooo[f].toe[2]);
+  if (d < 1e-9) oooAgree++;
+}
 // Undo the player's display scale: positions are holder-scaled, so divide
 // the (already scale-carrying) coordinates by the holder scale to get metres.
 const metres = a.map((s) => ({ toe: s.toe.map((v) => v / s.scale), thighDeg: s.thighDeg, scale: s.scale }));
-console.log(JSON.stringify({ scale: a[0].scale, seekAgree, frames: metres }));
+console.log(JSON.stringify({ scale: a[0].scale, seekAgree, oooAgree, frames: metres }));
 rmSync(stage, { recursive: true, force: true });

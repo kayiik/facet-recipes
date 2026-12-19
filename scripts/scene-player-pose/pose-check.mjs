@@ -21,7 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const recipeDir = path.join(here, "..", "scene-player");
+const recipeDir = path.join(here, "..", "..", "packs", "scene-player", "scene-player");
 const hero = process.argv[2] || process.env.HERO_GLTF;
 if (!hero) { console.error("usage: node pose-check.mjs <hero.gltf>  (facet fixtures/human-motion/hero.gltf)"); process.exit(2); }
 
@@ -37,6 +37,15 @@ const selected = run("hero-all.glb", { clip: "kick" });
 const preserved = run("hero-all.glb", { clip: "kick", scale: "preserve" });
 
 let failures = 0;
+function checkSeeks(run, label) {
+  // The seek assertions must fail the check, not just print: a repeated
+  // forward pass and a fresh pass that starts at frame 24 and visits the
+  // remaining frames out of order must both reproduce the sequential pose
+  // at every frame, compared by frame number.
+  const ok = run.seekAgree === 60 && run.oooAgree === 60;
+  if (!ok) failures++;
+  console.log(`${ok ? "PASS" : "FAIL"} seeks (${label}): repeated forward pass agrees ${run.seekAgree}/60, fresh out-of-order pass from frame 24 agrees ${run.oooAgree}/60`);
+}
 function compare(a, b, label) {
   let maxGap = 0, maxFrame = -1, differing = 0, maxThigh = 0;
   for (let f = 0; f < 60; f++) {
@@ -51,5 +60,8 @@ function compare(a, b, label) {
 }
 compare(selected, kickOnly, "clip=kick on multi-clip == kick-only");
 compare(preserved, kickOnly, "clip=kick + scale=preserve == kick-only (metres)");
+checkSeeks(kickOnly, "kick-only");
+checkSeeks(selected, "clip=kick on multi-clip");
+checkSeeks(preserved, "clip=kick + scale=preserve");
 if (failures) { console.error(`${failures} pose check(s) FAILED`); process.exit(1); }
 console.log("pose checks passed");
