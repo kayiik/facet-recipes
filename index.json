@@ -359,20 +359,20 @@
     },
     {
       "id": "scene-player",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Scene Player",
-      "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, absolute-time animation, camera tracks, seeded rendering, neutral lighting, emissive cyan grid.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.1.0.zip",
-      "sha256": "0da188397123a2097063862aba5491d4c38bb66286184d3e6c41896d0af14620",
-      "size_bytes": 224372,
+      "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, emissive cyan grid or cyan body lines.",
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.2.0.zip",
+      "sha256": "8f057616d610975e314003eb836c4a44ed8c78609a5de3821a3f4b04f3d4cba3",
+      "size_bytes": 227745,
       "license": "MIT",
       "recipes": [
         {
           "id": "scene-player",
           "pack": "scene-player",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "title": "Scene Player",
-          "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, absolute-time animation, camera tracks, seeded rendering, neutral lighting, emissive cyan grid.",
+          "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, cyan grid floor or cyan body-lines look.",
           "contract": "canvas-frame",
           "tags": [
             "three.js",

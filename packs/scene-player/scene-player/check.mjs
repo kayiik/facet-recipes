@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { animationTime, frameState, requireModel, requireResourceURL, sampleTrack, seededRandom } from "./player-core.mjs";
+import { animationTime, frameState, modelScale, requireModel, requireResourceURL, sampleTrack, seededRandom, selectClips } from "./player-core.mjs";
 
 test("seeded deterministic", () => {
   const a = seededRandom(7), b = seededRandom(7);
@@ -26,6 +26,31 @@ test("animation time is absolute and loops deterministically", () => {
   assert.equal(animationTime(1.5, 4), 1.5);
   assert.equal(animationTime(5.5, 4), 1.5);
   assert.equal(animationTime(3, 0), 0);
+});
+
+test("clip selection: declared take only, undeclared multi-clip fails fast", () => {
+  const run = { name: "run", duration: 1.2 };
+  const plant = { name: "plant", duration: 0.4 };
+  const kick = { name: "kick", duration: 0.8 };
+  // Single-clip and no-clip GLBs keep working undeclared.
+  assert.deepEqual(selectClips([kick], {}), [kick]);
+  assert.deepEqual(selectClips([], {}), []);
+  // The declared take plays alone; an intentional set plays exactly that set.
+  assert.deepEqual(selectClips([run, plant, kick], { clip: "kick" }), [kick]);
+  assert.deepEqual(selectClips([run, plant, kick], { clips: ["plant", "kick"] }), [plant, kick]);
+  // Alternative takes must not silently blend, and a typo'd take must not
+  // silently play nothing.
+  assert.throws(() => selectClips([run, plant, kick], {}), /declare the intended one/);
+  assert.throws(() => selectClips([run, kick], { clip: "kik" }), /not in model/);
+  assert.throws(() => selectClips([kick], { clips: [] }), /at least one/);
+});
+
+test("scale: preserve keeps asset units, normalize keeps the 2-unit fit", () => {
+  const hero = { x: 0.5, y: 1.8, z: 0.4 }; // metres
+  assert.equal(modelScale(hero, { scale: "preserve" }), 1);
+  assert.equal(modelScale(hero, {}), 2 / 1.8);
+  assert.equal(modelScale(hero, { scale: "normalize" }), 2 / 1.8);
+  assert.throws(() => modelScale(hero, { scale: "fit" }), /unknown scale/);
 });
 
 test("missing or escaping model fails fast, staged .glb passes", () => {
