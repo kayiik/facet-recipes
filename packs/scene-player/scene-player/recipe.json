@@ -1,1 +1,103 @@
-{"attribution": "Original recipe by MuseD for kayiik/facet-recipes (MIT). Uses vendored Three.js r180 + GLTFLoader (MIT, mrdoob/three.js) \u2014 see THREE-NOTICE.md.", "contract": "canvas-frame", "default_fps": 24, "deps": {"three": "0.180.0"}, "entry": "recipe.mjs", "id": "scene-player", "license": "MIT", "pack": "scene-player", "props_schema": {"properties": {"beats": {"description": "Content lines sequenced evenly across the duration for long-form renders.", "items": {"type": "string"}, "type": "array"}, "duration": {"default": 8, "description": "Total length in seconds; stretches the animation, never loops the template (facet#100).", "exclusiveMinimum": 0, "maximum": 3600, "type": "number"}, "durationSeconds": {"default": 8, "description": "Alias of duration.", "exclusiveMinimum": 0, "maximum": 3600, "type": "number"}, "footer": {"default": "", "description": "Opt-in footer label; empty (default) renders no footer.", "type": "string"}, "look": {"default": "cyan-grid", "description": "cyan-grid: neutral lighting over an emissive cyan grid following the moving surface. neutral: neutral lighting on a plain ground.", "enum": ["cyan-grid", "neutral"], "type": "string"}, "model": {"description": "Local GLB staged under the installed recipe directory, as a plain relative .glb path (e.g. assets/model.glb). Remote, absolute and .. paths are refused; a missing model fails before encoding.", "type": "string"}, "subtitle": {"description": "Content subtitle under the title.", "type": "string"}, "title": {"description": "Content title shown in the recipe's style, baseline clear of the top overlay band.", "type": "string"}}, "required": ["model"], "type": "object"}, "schema_version": 1, "shapes": ["9:16", "16:9"], "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, absolute-time animation, camera tracks, seeded rendering, neutral lighting, emissive cyan grid.", "tags": ["three.js", "gltf", "glb", "3d", "offline"], "title": "Scene Player", "version": "0.1.0"}
+{
+  "attribution": "Original recipe by MuseD for kayiik/facet-recipes (MIT). Uses vendored Three.js r180 + GLTFLoader (MIT, mrdoob/three.js) — see THREE-NOTICE.md.",
+  "contract": "canvas-frame",
+  "default_fps": 24,
+  "deps": {
+    "three": "0.180.0"
+  },
+  "entry": "recipe.mjs",
+  "id": "scene-player",
+  "license": "MIT",
+  "pack": "scene-player",
+  "props_schema": {
+    "properties": {
+      "beats": {
+        "description": "Content lines sequenced evenly across the duration for long-form renders.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "duration": {
+        "default": 8,
+        "description": "Total length in seconds; stretches the animation, never loops the template (facet#100).",
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "type": "number"
+      },
+      "durationSeconds": {
+        "default": 8,
+        "description": "Alias of duration.",
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "type": "number"
+      },
+      "footer": {
+        "default": "",
+        "description": "Opt-in footer label; empty (default) renders no footer.",
+        "type": "string"
+      },
+      "look": {
+        "default": "cyan-grid",
+        "description": "cyan-grid: neutral lighting over an emissive cyan grid floor following the moving surface. cyan-body: fine luminous cyan wireframe lines wrapping the model's head, torso and limbs (skinned overlays bend with the skin) on a dark background, no floor. neutral: neutral lighting on a plain ground.",
+        "enum": [
+          "cyan-grid",
+          "cyan-body",
+          "neutral"
+        ],
+        "type": "string"
+      },
+      "model": {
+        "description": "Local GLB staged under the installed recipe directory, as a plain relative .glb path (e.g. assets/model.glb). Remote, absolute and .. paths are refused; a missing model fails before encoding.",
+        "type": "string"
+      },
+      "subtitle": {
+        "description": "Content subtitle under the title.",
+        "type": "string"
+      },
+      "title": {
+        "description": "Content title shown in the recipe's style, baseline clear of the top overlay band.",
+        "type": "string"
+      },
+      "clip": {
+        "description": "Name of the single animation clip to play. Required when the GLB carries more than one clip (alternative takes must not blend); an unknown name fails before encoding.",
+        "type": "string"
+      },
+      "clips": {
+        "description": "Names of an intentional set of clips to layer. Prefer clip for a single take.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "scale": {
+        "default": "normalize",
+        "description": "normalize: rescale so the largest dimension is 2 units. preserve: keep the asset's own units (1 unit = 1 asset unit) for world-space contact/drift measurements.",
+        "enum": [
+          "normalize",
+          "preserve"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "model"
+    ],
+    "type": "object"
+  },
+  "schema_version": 1,
+  "shapes": [
+    "9:16",
+    "16:9"
+  ],
+  "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, cyan grid floor or cyan body-lines look.",
+  "tags": [
+    "three.js",
+    "gltf",
+    "glb",
+    "3d",
+    "offline"
+  ],
+  "title": "Scene Player",
+  "version": "0.2.0"
+}

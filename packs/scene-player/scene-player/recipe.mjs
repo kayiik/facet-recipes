@@ -14,7 +14,7 @@
 // Three.js mints UUIDs from it, so init() swaps in a seeded PRNG before the
 // dynamic import. The loopback recipe server serves this directory, so the
 // staged model loads offline with external networking blocked.
-import { animationTime, frameState, requireModel, requireResourceURL, seededRandom } from "./player-core.mjs";
+import { animationTime, frameState, modelScale, requireModel, requireResourceURL, seededRandom, selectClips } from "./player-core.mjs";
 
 export const meta = {
   id: "scene-player",
@@ -36,6 +36,36 @@ let clips = [];
 let grid = null;
 let look = "cyan-grid";
 
+// cyan-body look (facet#127): fine, luminous cyan lines wrapping the
+// body itself — head, torso and limbs — against the dark background, with
+// no floor. Each mesh keeps a near-black body material (so the body's own
+// surface occludes the far-side lines) and gains a wireframe overlay on
+// the *same* geometry. A skinned overlay binds the same skeleton, so the
+// lines deform with the skin under the mixer exactly as the body does; a
+// rigid overlay copies the mesh transform beside it.
+function applyCyanBody(root) {
+  const wireMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: 0.9 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0b0e11, roughness: 0.9, metalness: 0 });
+  const meshes = [];
+  root.traverse((n) => { if (n.isMesh || n.isSkinnedMesh) meshes.push(n); });
+  for (const mesh of meshes) {
+    mesh.material = bodyMat;
+    let overlay;
+    if (mesh.isSkinnedMesh) {
+      overlay = new THREE.SkinnedMesh(mesh.geometry, wireMat);
+      overlay.bind(mesh.skeleton, mesh.bindMatrix);
+    } else {
+      overlay = new THREE.Mesh(mesh.geometry, wireMat);
+    }
+    overlay.position.copy(mesh.position);
+    overlay.quaternion.copy(mesh.quaternion);
+    overlay.scale.copy(mesh.scale);
+    overlay.frustumCulled = false;
+    mesh.frustumCulled = false;
+    if (mesh.parent) mesh.parent.add(overlay);
+  }
+}
+
 function hashSeed32(seed) {
   const str = String(seed ?? 0) + ":scene-player";
   let h = 2166136261 >>> 0;
@@ -52,10 +82,10 @@ export async function init(ctx, o) {
   // Fail before encoding: no model, or a model that is not a staged local
   // .glb, never reaches the loader.
   const modelPath = requireModel(props);
-  if (props.look !== undefined && props.look !== "neutral" && props.look !== "cyan-grid") {
-    throw new Error(`scene-player: unknown look ${JSON.stringify(props.look)} (neutral | cyan-grid)`);
+  if (props.look !== undefined && props.look !== "neutral" && props.look !== "cyan-grid" && props.look !== "cyan-body") {
+    throw new Error(`scene-player: unknown look ${JSON.stringify(props.look)} (neutral | cyan-grid | cyan-body)`);
   }
-  look = props.look === "neutral" ? "neutral" : "cyan-grid";
+  look = props.look === "neutral" ? "neutral" : props.look === "cyan-body" ? "cyan-body" : "cyan-grid";
   // Fresh state per init: a second look/model in the same context must not
   // inherit the previous mixer, grid, or model.
   modelRoot = null; mixer = null; clips = []; grid = null;
@@ -98,18 +128,23 @@ export async function init(ctx, o) {
     throw new Error(`scene-player: could not load staged model ${modelPath} — failing before encoding (${err && err.message ? err.message : err})`);
   }
   modelRoot = gltf.scene;
-  clips = gltf.animations || [];
+  // Only the declared clip(s) play (facet#127): alternative takes in one
+  // GLB must not blend. Throws in init() for an undeclared multi-clip GLB.
+  clips = selectClips(gltf.animations || [], props);
 
-  // Normalise: centre on x/z, rest on y=0, largest dimension = 2 units, so
-  // the camera track frames any model in portrait or landscape.
+  if (look === "cyan-body") applyCyanBody(modelRoot);
+
+  // Centre on x/z, rest on y=0. Scale: "normalize" (default) makes the
+  // largest dimension 2 units so the camera track frames any model;
+  // props.scale "preserve" keeps the asset's own units (1 unit = 1 asset
+  // unit) so world-space contact/drift measurements stay in asset units.
   const box = new THREE.Box3().setFromObject(modelRoot);
   const size = box.getSize(new THREE.Vector3());
   const centre = box.getCenter(new THREE.Vector3());
-  const scale = 2 / Math.max(size.x, size.y, size.z, 1e-6);
   const holder = new THREE.Group();
   modelRoot.position.set(-centre.x, -box.min.y, -centre.z);
   holder.add(modelRoot);
-  holder.scale.setScalar(scale);
+  holder.scale.setScalar(modelScale(size, props));
   scene.add(holder);
   modelRoot = holder;
 
@@ -118,7 +153,10 @@ export async function init(ctx, o) {
     for (const clip of clips) mixer.clipAction(clip).play();
   }
 
-  if (look === "cyan-grid") {
+  if (look === "cyan-body") {
+    // No floor at all: the body treatment is the look. The dark scene
+    // background above is the backdrop.
+  } else if (look === "cyan-grid") {
     grid = new THREE.GridHelper(14, 28, 0x00e5ff, 0x00707f);
     grid.material.transparent = true;
     grid.material.opacity = 0.55;
@@ -203,6 +241,8 @@ export function renderFrame(ctx, o) {
   // Absolute-time pose: set the mixer clock from t alone, so seeking to a
   // frame renders the same pose however the render was sliced.
   if (mixer) {
+    // Clock from the selected clip(s) only: a direct seek to t lands on
+    // the declared take's pose at t, however the render was sliced.
     const longest = Math.max(...clips.map((c) => c.duration), 0);
     mixer.setTime(animationTime(t, longest));
   }

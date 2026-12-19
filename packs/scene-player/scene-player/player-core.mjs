@@ -55,6 +55,54 @@ export function requireModel(props = {}) {
   }
   return m;
 }
+// Clip selection (facet#127): a GLB may carry alternative takes — e.g. a
+// run, a plant and a kick as separate clips that all drive the same bones.
+// Playing every clip at once blends those takes into a pose that is none
+// of them, so the intended clip must be declared, not guessed.
+//   props.clip  — play exactly this one named clip.
+//   props.clips — play exactly this named set (intentional layering only).
+//   neither     — a single-clip GLB plays that clip; a multi-clip GLB
+//                 fails in init(), before any frame is encoded.
+// A named clip that does not exist also fails in init(). The returned
+// clock duration is the longest *selected* clip, never an unselected one,
+// so a direct seek lands on the selected take's pose at that time.
+export function selectClips(clips = [], props = {}) {
+  const names = clips.map((c) => c && c.name);
+  const wanted = props.clip !== undefined ? [props.clip]
+    : Array.isArray(props.clips) ? props.clips
+    : null;
+  if (wanted) {
+    if (!wanted.length || wanted.some((w) => typeof w !== "string" || !w)) {
+      throw new Error("scene-player: clip/clips must name at least one clip");
+    }
+    for (const w of wanted) {
+      if (!names.includes(w)) {
+        throw new Error(`scene-player: clip ${JSON.stringify(w)} not in model (clips: ${names.map((n) => JSON.stringify(n)).join(", ") || "none"}) — failing before encoding`);
+      }
+    }
+    return clips.filter((c) => wanted.includes(c.name));
+  }
+  if (clips.length > 1) {
+    throw new Error(`scene-player: model has ${clips.length} clips (${names.map((n) => JSON.stringify(n)).join(", ")}) — declare the intended one with the clip prop (or an intentional set with clips) instead of playing all takes at once — failing before encoding`);
+  }
+  return [...clips];
+}
+
+// Scene scale (facet#127): "normalize" (the historical default) rescales
+// the model so its largest dimension is 2 units, which destroys the
+// asset's own units and makes world-space contact/drift measurements
+// meaningless. "preserve" keeps 1 unit = 1 asset unit (metres for the
+// #127 fixture), so poses measured in the render are poses in the asset.
+export function modelScale(size = {}, props = {}) {
+  const mode = props.scale ?? "normalize";
+  if (mode !== "normalize" && mode !== "preserve") {
+    throw new Error(`scene-player: unknown scale ${JSON.stringify(mode)} (normalize | preserve)`);
+  }
+  if (mode === "preserve") return 1;
+  const max = Math.max(size.x || 0, size.y || 0, size.z || 0, 1e-6);
+  return 2 / max;
+}
+
 export function animationTime(t, clipDuration) {
   // Absolute-time sampling: the pose at t never depends on frames before
   // it. Clips shorter than the render loop deterministically.
