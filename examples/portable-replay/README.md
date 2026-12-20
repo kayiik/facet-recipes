@@ -24,6 +24,45 @@ network:
 The fixture is mirrored into facet at
 `fixtures/portable-replay/`, where the Go tests replay it directly.
 
+## Player version pin (0.2.0 vs 0.3.0)
+
+This package pins `scene-player` **0.2.0** exactly
+(`references.player.version` plus the archive digest in the receipts),
+and that pin is deliberate — it is not silently upgraded. The registry's
+current scene-player is **0.3.0** (the #132 director correction), whose
+archive digest differs, so facet refuses this package at staging when
+only 0.3.0 is installed; that refusal is the pin working as designed.
+Nothing is relabelled: a future package that wants the 0.3.0 director
+must be re-issued with its own receipts and expectations measured
+against 0.3.0.
+
+### Recovering the pinned 0.2.0 player
+
+The current index lists only the latest pack version, so install the
+pin from the immutable historical registry — the index as of the
+commit that shipped this package (`201c5054`, facet-recipes#19), which
+records scene-player 0.2.0 with archive SHA-256
+`8f057616d610975e314003eb836c4a44ed8c78609a5de3821a3f4b04f3d4cba3`:
+
+```sh
+export FACET_HOME=/path/to/fresh-facet-home
+facet recipes install \
+  --registry https://raw.githubusercontent.com/kayiik/facet-recipes/201c5054c13f4c16eeaf689b4f894dd2b84d0a5e/index.json \
+  --version 0.2.0 scene-player
+facet recipes verify scene-player
+```
+
+The historical index's archive URL resolves to the retained
+`dist/scene-player-0.2.0.zip`, whose bytes are unchanged, so the
+installer's digest check passes against the original pin — no
+hand-edited registry is involved. Proven end to end from a fresh
+`FACET_HOME` (facet-recipes#18 recheck): the install lands
+`scene-player@0.2.0`, `verify` reports the receipt present with the
+archive SHA-256 matching the pin, `scene3d_replay` on this package
+verifies with deterministic poses and a clean contact measurement,
+and the two prescribed renders reproduce the original outputs
+(284,601 and 48,992 bytes).
+
 ## Provenance and rights
 
 Both assets derive from procedural in-repository facet fixtures
@@ -37,8 +76,9 @@ recipe (MIT) installed from this repository's pack registry.
 Only the base Facet runtime and the installed `scene-player` 0.2.0 pack
 are required — no BoneDry, Sculta/forma or Hullyeah:
 
-1. Install `scene-player` 0.2.0 into a fresh `FACET_HOME` from a local
-   loopback registry (the pack archive ships vendored Three.js r180 and
+1. Install `scene-player` 0.2.0 into a fresh `FACET_HOME` with the
+   historical-registry command under "Recovering the pinned 0.2.0
+   player" below (the pack archive ships vendored Three.js r180 and
    no npm install step).
 2. Run `scene3d_replay` with `package_path` pointing at `package.json`,
    plus `recipe_dir` (the installed `scene-player` folder) and a fresh
