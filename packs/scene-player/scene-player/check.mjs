@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { animationTime, bakeCoupledMotion, checkOcclusion, createTimeline, createTimeRemap, cutGaps, detectFootSlide, distance, evaluateContactTargets, focalToFov, frameState, modelScale, offsetTrack, remapSourceTime, remapTime, requireModel, requireResourceURL, reviewShot, sampleLens, sampleScalarTrack, sampleTrack, seededRandom, selectClips, subjectTracks, timelineState } from "./player-core.mjs";
+import { animationTime, bakeCoupledMotion, checkOcclusion, createTimeline, createTimeRemap, cutGaps, detectFootSlide, distance, evaluateContactTargets, focalToFov, frameState, modelScale, offsetTrack, pointThroughModel, remapSourceTime, remapTime, requireModel, requireResourceURL, reviewShot, sampleLens, sampleScalarTrack, sampleTrack, seededRandom, selectClips, subjectTracks, timelineState, trackThroughModel } from "./player-core.mjs";
 import { buildExchange, controllerAt, exchangeContactReport, isGoal, netClamp, createScoreboard, recordGoal, sampleExchange, EXCHANGE, GOAL } from "./football-example.mjs";
 
 test("seeded deterministic", () => {
@@ -179,6 +179,26 @@ test("subject tracking: camera and lookAt keep fixed offsets from the subject", 
   assert.deepEqual(sampleTrack(lookTrack, 1), [2, 0.1, 0]);
   assert.deepEqual(sampleTrack(cameraTrack, 1), [2, 2, 5]);
   assert.deepEqual(offsetTrack(keys, [1, 1, 1])[0].v, [1, 1, 1]);
+});
+
+test("model transform: directing tracks map through the player's centre/scale", () => {
+  // The two-actor fixture's recenter (facet-recipes#18): centre
+  // [0.880569, -, 0.2025] with min.y -0.01 at preserve scale.
+  const t = { shift: [-0.880569, 0.01, -0.2025], scale: 1 };
+  assert.deepEqual(pointThroughModel([0.880569, 0, 0.2025], t), [0, 0.01, 0]);
+  // A subject and its camera offset, composed in asset space, land the
+  // offset's distance from the RENDERED subject after the mapping.
+  const keys = [{ t: 0, v: [0, 0, 0] }, { t: 2, v: [4, 0, 0] }];
+  const { cameraTrack } = subjectTracks(keys, { cameraOffset: [0, 2, 5] });
+  const mapped = trackThroughModel(cameraTrack, t);
+  const subject = trackThroughModel(keys, t);
+  assert.ok(Math.abs(distance(sampleTrack(mapped, 1), sampleTrack(subject, 1)) - Math.hypot(2, 5)) < 1e-12,
+    "offset distance preserved at preserve scale");
+  // At normalize scale the offset scales with the model.
+  const t2 = { shift: [0, 0, 0], scale: 0.5 };
+  assert.deepEqual(pointThroughModel([2, 2, 5], t2), [1, 1, 2.5]);
+  assert.equal(trackThroughModel(null, t2), null);
+  assert.equal(trackThroughModel(undefined, t2), undefined);
 });
 
 test("lens: focal length maps to fov and samples seek-stably", () => {

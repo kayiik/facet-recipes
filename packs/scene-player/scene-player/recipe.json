@@ -80,7 +80,7 @@
         "type": "string"
       },
       "cuts": {
-        "description": "Cut timeline (facet-recipes#13): contiguous shots over the source timeline, [{clip, from, to, clipIn?, cameraTrack?, lookTrack?}]. Each shot plays exactly its named clip at the shot's clip-local time; per-shot camera/look tracks override the subject/default tracks. Every named clip must exist or init fails before encoding.",
+        "description": "Cut timeline (facet-recipes#13): contiguous shots over the source timeline, [{clip, from, to, clipIn?, cameraTrack?, lookTrack?}]. Each shot plays exactly its named clip at the shot's clip-local time; per-shot camera/look tracks override the subject/default tracks; like the subject track they are authored in the model's asset coordinates and mapped through the player's centre/scale transform. Every named clip must exist or init fails before encoding.",
         "items": {
           "type": "object"
         },
@@ -99,7 +99,7 @@
         "type": "number"
       },
       "subject": {
-        "description": "Subject tracking (facet-recipes#13): {track, cameraOffset?, lookOffset?} — the camera and lookAt tracks follow the subject's key track at fixed offsets.",
+        "description": "Subject tracking (facet-recipes#13): {track, cameraOffset?, lookOffset?} — the camera and lookAt tracks follow the subject's key track at fixed offsets. All directing tracks (subject and per-shot camera/look tracks) are authored in the model's own asset coordinates: the player maps them through the same centre/scale transform it applies to the model, so they stay glued to the rendered subject whatever the model's bounds.",
         "type": "object"
       },
       "lens": {

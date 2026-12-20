@@ -267,13 +267,32 @@ export function evaluateContactTargets(targets = [], positionAt) {
 }
 
 // Subject tracking: derive the camera and lookAt tracks that follow a
-// subject's (already absolute) track at fixed offsets, so the camera
-// keeps the subject framed however the subject moves.
+// subject's track at fixed offsets, so the camera keeps the subject
+// framed however the subject moves. Tracks here are in the model's own
+// (asset) coordinates; the recipe maps them into the rendered scene
+// through the model transform below before use.
 export function offsetTrack(keys, offset = [0, 0, 0]) {
   return keys.map((k) => ({ t: k.t, v: [k.v[0] + offset[0], k.v[1] + offset[1], k.v[2] + offset[2]] }));
 }
 export function subjectTracks(subjectKeys, { cameraOffset = [3, 1.5, 4], lookOffset = [0, 0, 0] } = {}) {
   return { cameraTrack: offsetTrack(subjectKeys, cameraOffset), lookTrack: offsetTrack(subjectKeys, lookOffset) };
+}
+
+// The model transform: the player centres the loaded model on x/z,
+// rests it on y=0 and scales it by the holder scale, so a point p in
+// asset coordinates renders at scale * (p + shift) in the scene.
+// Directing tracks (subject, per-shot camera/look) are authored in
+// asset coordinates and must be mapped through the SAME transform, or
+// the camera follows the un-shifted track while the rendered subject
+// sits a recenter offset away (facet-recipes#18: the ball left the
+// frame entirely). Offsets composed into a track before the mapping
+// scale along, which is what a displacement must do.
+export function pointThroughModel(v, { shift = [0, 0, 0], scale = 1 } = {}) {
+  return [scale * (v[0] + shift[0]), scale * (v[1] + shift[1]), scale * (v[2] + shift[2])];
+}
+export function trackThroughModel(keys, transform) {
+  if (!keys) return keys;
+  return keys.map((k) => ({ ...k, v: pointThroughModel(k.v, transform) }));
 }
 
 // Lens controls: focal length (mm) to vertical field of view (degrees)

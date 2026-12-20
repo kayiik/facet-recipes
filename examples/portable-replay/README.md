@@ -24,6 +24,21 @@ network:
 The fixture is mirrored into facet at
 `fixtures/portable-replay/`, where the Go tests replay it directly.
 
+## Player version pin (0.2.0 vs 0.3.0)
+
+This package pins `scene-player` **0.2.0** exactly
+(`references.player.version` plus the archive digest in the receipts),
+and that pin is deliberate — it is not silently upgraded. The registry's
+current scene-player is **0.3.0** (the #132 director correction), whose
+archive digest differs, so facet refuses this package at staging when
+only 0.3.0 is installed; that refusal is the pin working as designed.
+To replay this package, install 0.2.0 from the retained archive
+`dist/scene-player-0.2.0.zip` (SHA-256
+`8f057616d610975e314003eb836c4a44ed8c78609a5de3821a3f4b04f3d4cba3`)
+through a registry index that lists it. A future package that wants
+the 0.3.0 director must be re-issued with its own receipts and
+expectations measured against 0.3.0 — never relabelled.
+
 ## Provenance and rights
 
 Both assets derive from procedural in-repository facet fixtures

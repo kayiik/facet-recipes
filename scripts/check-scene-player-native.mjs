@@ -65,7 +65,8 @@ export function __sample() {
   const names = ["toe_R_A", "toe_L_A", "toe_R_B", "toe_L_B", "hips_A", "hips_B", "Ball", "origin"];
   const found = {};
   modelRoot.traverse((n) => { if (names.includes(n.name)) { const p = n.getWorldPosition(new THREE.Vector3()); found[n.name] = [p.x, p.y, p.z]; } });
-  return { nodes: found, scale: modelRoot.scale.x, camera: [camera.position.x, camera.position.y, camera.position.z], fov: camera.fov };
+  const dir = camera.getWorldDirection(new THREE.Vector3());
+  return { nodes: found, scale: modelRoot.scale.x, camera: [camera.position.x, camera.position.y, camera.position.z], lookDir: [dir.x, dir.y, dir.z], fov: camera.fov };
 }
 `);
 
@@ -146,10 +147,14 @@ async function session(props, outputDuration) {
       // The camera is NOT under the model's holder: its world position
       // is already scene space, so it is reported unshifted. `world`
       // carries every node in scene space (model position + holder
-      // offset) for checks that mix nodes with the camera.
+      // offset) for checks that mix nodes with the camera, and `scene`
+      // carries the raw world positions for projection checks.
       const world = {};
       for (const [name, p] of Object.entries(s.nodes)) world[name] = p.map((v) => v / k);
-      return { nodes, world, camera: s.camera, ballWorld: world.Ball, fov: s.fov };
+      return {
+        nodes, world, scene: s.nodes, camera: s.camera, lookDir: s.lookDir, fov: s.fov,
+        ballWorld: world.Ball, originWorld: s.nodes.origin, modelScale: k,
+      };
     },
   };
 }
@@ -255,13 +260,112 @@ test("subject camera and lens on the native scene", async () => {
   const camKeys = offsetTrack(exchangeProps.subject.track, exchangeProps.subject.cameraOffset);
   for (const srcT of [0, 2.0, 3.0, 4.5, 6.0]) {
     const s = atSource(sess, srcT);
-    assert.ok(distance(s.camera, sampleTrack(camKeys, srcT)) < EXACT, `camera on the subject track at source ${srcT}`);
-    const d = distance(s.camera, s.ballWorld);
-    assert.ok(d > 3 && d < 6, `ball stays framed at source ${srcT} (camera distance ${d.toFixed(2)} m)`);
+    // The authored track lives in asset coordinates; the recipe maps
+    // it through the model transform (scale * v + origin world), so
+    // the rendered camera sits exactly on the MAPPED track.
+    const want = sampleTrack(camKeys, srcT).map((v, i) => s.modelScale * v + s.originWorld[i]);
+    assert.ok(distance(s.camera, want) < EXACT, `camera on the mapped subject track at source ${srcT}`);
+    // And it now sits at the authored offset distance from the
+    // RENDERED ball (before the mapping this was off by the recenter).
+    const d = distance(s.camera, s.scene.Ball);
+    assert.ok(Math.abs(d - Math.hypot(...exchangeProps.subject.cameraOffset)) < 0.05,
+      `camera at the authored offset from the rendered ball at source ${srcT} (distance ${d.toFixed(3)} m)`);
   }
   const fov0 = atSource(sess, 0).fov, fov6 = atSource(sess, 6).fov;
   assert.ok(Math.abs(fov0 - focalToFov(28)) < 0.1, `lens starts at 28 mm (fov ${fov0.toFixed(2)})`);
-  assert.ok(Math.abs(fov6 - focalToFov(50)) < 0.1, `lens ends at 50 mm (fov ${fov6.toFixed(2)})`);
+  assert.ok(Math.abs(fov6 - focalToFov(35)) < 0.1, `lens ends at 35 mm (fov ${fov6.toFixed(2)})`);
+});
+
+// --- projected viewport controls (facet-recipes#18) ---------------------
+// Framing is judged by projecting the rendered subject through the
+// frame's actual camera, not by camera distance: the pre-fix recipe
+// passed a distance check while the ball sat outside the viewport for
+// most of the shot.
+const THREE = await import(pathToFileURL(path.join(packDir, "three.module.min.js")).href);
+const ASPECT = 270 / 480; // the session's render size
+
+function projectPoint(s, point, radius = 0) {
+  const cam = new THREE.PerspectiveCamera(s.fov, ASPECT, 0.1, 100);
+  cam.position.set(...s.camera);
+  cam.lookAt(new THREE.Vector3(...s.camera).add(new THREE.Vector3(...s.lookDir)));
+  cam.updateMatrixWorld(true);
+  const proj = (p) => { const v = new THREE.Vector3(...p).project(cam); return [v.x, v.y, v.z]; };
+  const ndc = proj(point);
+  let rx = 0, ry = 0;
+  if (radius > 0) {
+    const e = new THREE.Matrix4().extractRotation(cam.matrixWorld).elements;
+    const right = [e[0], e[1], e[2]], up = [e[4], e[5], e[6]];
+    rx = Math.abs(proj(point.map((v, i) => v + right[i] * radius))[0] - ndc[0]);
+    ry = Math.abs(proj(point.map((v, i) => v + up[i] * radius))[1] - ndc[1]);
+  }
+  return { ndc, rx, ry };
+}
+
+// Sweep the real output grid (7.8 s at 24 fps = 187 frames) and count
+// how the ball and the actors' hips project.
+async function framingSweep(props) {
+  const sess = await session(props, 7.8);
+  const frames = 187;
+  let ballFull = 0, ballCenterOut = 0, worstMargin = Infinity;
+  const hipsIn = { hips_A: 0, hips_B: 0 };
+  for (let f = 0; f < frames; f++) {
+    const s = sess.renderAt(f / 24);
+    const b = projectPoint(s, s.scene.Ball, EXCHANGE.ballRadius);
+    const margin = Math.min(1 - (Math.abs(b.ndc[0]) + b.rx), 1 - (Math.abs(b.ndc[1]) + b.ry));
+    worstMargin = Math.min(worstMargin, margin);
+    if (margin >= 0) ballFull++;
+    if (Math.abs(b.ndc[0]) > 1 || Math.abs(b.ndc[1]) > 1) ballCenterOut++;
+    for (const h of ["hips_A", "hips_B"]) {
+      const p = projectPoint(s, s.scene[h]);
+      if (Math.abs(p.ndc[0]) <= 1 && Math.abs(p.ndc[1]) <= 1) hipsIn[h]++;
+    }
+  }
+  return { frames, ballFull, ballCenterOut, worstMargin, hipsIn };
+}
+
+test("projected viewport: the tracked ball stays fully framed (positive control)", async () => {
+  const r = await framingSweep(exchangeProps);
+  // Tolerances are explicit and were measured on this shot: the ball's
+  // worst full-framing margin is 0.82 NDC; actor A projects inside on
+  // 122/187 frames and B on 150/187 (a ball-following portrait shot
+  // cannot hold both actors for the whole exchange — they separate by
+  // ~6 m — so the actor criteria are coverage-based, below).
+  assert.equal(r.ballCenterOut, 0, `ball centre must never leave the viewport (out on ${r.ballCenterOut}/${r.frames})`);
+  assert.equal(r.ballFull, r.frames,
+    `ball (centre + projected radius) must be fully in the viewport on every output frame (${r.ballFull}/${r.frames}, worst margin ${r.worstMargin.toFixed(3)} NDC)`);
+  assert.ok(r.worstMargin >= 0.25, `ball framing margin must stay comfortable (worst ${r.worstMargin.toFixed(3)} NDC, tolerance 0.25)`);
+  assert.ok(r.hipsIn.hips_A >= 110 && r.hipsIn.hips_B >= 140,
+    `each actor stays in frame for the bulk of the shot (A ${r.hipsIn.hips_A}/${r.frames} >= 110, B ${r.hipsIn.hips_B}/${r.frames} >= 140)`);
+  // The actor controlling the ball is framed at every source instant,
+  // and both actors share the frame through the pass window.
+  const sess = await session(exchangeProps, 7.8);
+  const inside = (s, p) => { const q = projectPoint(s, p); return Math.abs(q.ndc[0]) <= 1 && Math.abs(q.ndc[1]) <= 1; };
+  let ctrl = 0, samples = 0, passBoth = 0, passN = 0;
+  for (let i = 0; i <= 180; i++) {
+    const srcT = i / 30;
+    const s = atSource(sess, srcT);
+    const aIn = inside(s, s.scene.hips_A), bIn = inside(s, s.scene.hips_B);
+    const cIn = srcT < EXCHANGE.releaseAt ? aIn : srcT > EXCHANGE.receiveAt ? bIn : (aIn || bIn);
+    if (cIn) ctrl++;
+    samples++;
+    if (srcT >= EXCHANGE.releaseAt - 0.5 && srcT <= EXCHANGE.receiveAt + 0.5) { passN++; if (aIn && bIn) passBoth++; }
+  }
+  assert.equal(ctrl, samples, `the ball's controller must be framed at every source instant (${ctrl}/${samples})`);
+  assert.ok(passBoth >= 40, `both actors must share the frame through the pass window (${passBoth}/${passN} >= 40)`);
+});
+
+test("projected viewport: a mis-tracked subject is flagged (negative control)", async () => {
+  // The pre-fix failure class, planted deliberately: the subject track
+  // sits 4 m away from the rendered ball's coordinates, so the camera
+  // aims where the ball is not. (The shot is wide; the planted error
+  // must be decisive for this framing.)
+  const shifted = {
+    ...exchangeProps,
+    subject: { ...exchangeProps.subject, track: exchangeProps.subject.track.map((k) => ({ t: k.t, v: [k.v[0] + 4, k.v[1], k.v[2]] })) },
+  };
+  const r = await framingSweep(shifted);
+  assert.ok(r.ballFull < r.frames / 2, `mis-tracked shot must lose the ball (fully framed ${r.ballFull}/${r.frames})`);
+  assert.ok(r.ballCenterOut > r.frames / 4, `ball centre must leave the viewport on a substantial share (out ${r.ballCenterOut}/${r.frames})`);
 });
 
 // Frames for the review controls, sampled from the posed native scene

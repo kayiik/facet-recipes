@@ -14,7 +14,7 @@
 // Three.js mints UUIDs from it, so init() swaps in a seeded PRNG before the
 // dynamic import. The loopback recipe server serves this directory, so the
 // staged model loads offline with external networking blocked.
-import { animationTime, createTimeline, createTimeRemap, frameState, modelScale, remapTime, requireModel, requireResourceURL, sampleLens, sampleTrack, seededRandom, selectClips, subjectTracks, timelineState } from "./player-core.mjs";
+import { animationTime, createTimeline, createTimeRemap, frameState, modelScale, remapTime, requireModel, requireResourceURL, sampleLens, sampleTrack, seededRandom, selectClips, subjectTracks, timelineState, trackThroughModel } from "./player-core.mjs";
 
 export const meta = {
   id: "scene-player",
@@ -142,7 +142,7 @@ export async function init(ctx, o) {
   // Director layer (facet-recipes#13): parse the optional directing props
   // now, so a malformed cut, remap, lens, subject or object path fails in
   // init(), before any frame is encoded — never mid-render.
-  director = { remap: null, timeline: null, sourceDuration: null, lensKeys: null, cameraTrack: null, lookTrack: null };
+  director = { remap: null, timeline: null, sourceDuration: null, lensKeys: null, cameraTrack: null, lookTrack: null, modelTransform: null };
   if (props.sourceDuration !== undefined && !(typeof props.sourceDuration === "number" && props.sourceDuration > 0)) {
     throw new Error("scene-player: sourceDuration must be a positive number of source seconds — failing before encoding");
   }
@@ -228,6 +228,23 @@ export async function init(ctx, o) {
   holder.scale.setScalar(modelScale(size, props));
   scene.add(holder);
   modelRoot = holder;
+
+  // Directing tracks are authored in the model's asset coordinates;
+  // map them through the same centre/scale transform just applied to
+  // the model, so the camera follows the RENDERED subject. Without
+  // this the subject track kept its un-shifted coordinates while the
+  // model rendered a recenter offset away, and the subject left the
+  // frame (facet-recipes#18).
+  const modelTransform = { shift: [-centre.x, -box.min.y, -centre.z], scale: holder.scale.x };
+  director.modelTransform = modelTransform;
+  director.cameraTrack = trackThroughModel(director.cameraTrack, modelTransform);
+  director.lookTrack = trackThroughModel(director.lookTrack, modelTransform);
+  if (director.timeline) {
+    for (const shot of director.timeline.shots) {
+      shot.cameraTrack = trackThroughModel(shot.cameraTrack, modelTransform);
+      shot.lookTrack = trackThroughModel(shot.lookTrack, modelTransform);
+    }
+  }
 
   if (clips.length) {
     mixer = new THREE.AnimationMixer(gltf.scene);

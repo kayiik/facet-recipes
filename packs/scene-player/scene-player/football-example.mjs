@@ -72,9 +72,9 @@ export function buildExchange() {
     { from: EXCHANGE.slowmo.to, to: EXCHANGE.duration, rate: 1 },
   ], EXCHANGE.duration);
   const { cameraTrack, lookTrack } = subjectTracks(ballTrack.keys, {
-    cameraOffset: [2.2, 1.5, 3.2], lookOffset: [0, 0.05, 0],
+    cameraOffset: [4.2, 2.4, 5.6], lookOffset: [0, 0.05, 0],
   });
-  const lensKeys = [{ t: 0, v: 28 }, { t: EXCHANGE.duration, v: 50 }];
+  const lensKeys = [{ t: 0, v: 28 }, { t: EXCHANGE.duration, v: 35 }];
   return {
     ballTrack, timeline, remap, cameraTrack, lookTrack, lensKeys,
     footA, footB, carrierA, carrierB,
