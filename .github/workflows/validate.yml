@@ -24,3 +24,5 @@ jobs:
         run: |
           python3 scripts/build-index.py
           git diff --exit-code -- index.json dist/
+      - name: Portable replay fixture checks
+        run: node --test examples/portable-replay/check.mjs
