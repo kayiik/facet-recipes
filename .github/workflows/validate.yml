@@ -3,7 +3,7 @@ name: validate
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, staging]
 
 jobs:
   validate:
@@ -23,6 +23,10 @@ jobs:
       - name: Rebuild archives and confirm the index is in sync
         run: |
           python3 scripts/build-index.py
-          git diff --exit-code -- index.json dist/
+          if [ -f index.staging.json ]; then
+            python3 scripts/build-index.py --archive-ref staging --index index.staging.json
+            python3 scripts/validate-packs.py --index index.staging.json
+          fi
+          git diff --exit-code -- index.json index.staging.json dist/
       - name: Portable replay fixture checks
         run: node --test examples/portable-replay/check.mjs

@@ -1,0 +1,3 @@
+# The registry archives and portable replay fixtures pin these bytes.
+packs/** text=auto eol=lf
+examples/portable-replay/** text=auto eol=lf
