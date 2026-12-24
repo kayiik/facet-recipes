@@ -37,7 +37,10 @@ const DEFAULT_BEATS = ["One prompt", "One render", "One reel"];
 export const QuickHook: React.FC<QuickHookProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
-  const hook = props.title || props.hook || "Your launch, in one reel.";
+  const hook = props.hook?.trim() || props.title?.trim() || "Your launch, in one reel.";
+  const title = props.hook?.trim() ? props.title?.trim() : undefined;
+  const subtitle = props.subtitle?.trim();
+  const footer = props.footer?.trim();
   const beats = props.beats && props.beats.length > 0 ? props.beats : DEFAULT_BEATS;
   const accent = props.accent || "#ff6b35";
   const seconds = frame / fps;
@@ -58,6 +61,7 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
     // The words cover only ~4% of the tall 9:16 frame.
     <AbsoluteFill style={{ background: "radial-gradient(700px 1000px at 50% 28%, #1e1e33 0%, #101018 75%)", fontFamily: "sans-serif", overflow: "hidden" }}>
       <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.16, display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
+        {title && <div style={{ width: "100%", textAlign: "center", color: accent, fontSize: Math.round(width * .045), fontWeight: 700, marginBottom: height * .012 }}>{title}</div>}
         {words.map((word, i) => {
           const s = spring({ frame: frame - i * 3, fps, config: { damping: 11, stiffness: 200 } });
           const y = interpolate(s, [0, 1], [50, 0]);
@@ -71,6 +75,7 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
             </span>
           );
         })}
+        {subtitle && <div style={{ width: "100%", textAlign: "center", color: "#dee2e6", fontSize: Math.round(width * .047), marginTop: height * .012 }}>{subtitle}</div>}
       </div>
       <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.48, display: "flex", flexDirection: "column", gap: 20 }}>
         {beats.slice(0, Math.max(3, beats.length)).map((beat, i) => {
@@ -87,6 +92,7 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
           );
         })}
       </div>
+      {footer && <div style={{ position: "absolute", left: width * .1, right: width * .1, bottom: height * .15, color: "#dee2e6", textAlign: "center", fontSize: Math.round(width * .04), fontWeight: 600 }}>{footer}</div>}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: height * 0.06, height: 10, background: "#2a2a3a" }}>
         <div style={{ width: `${progress * 100}%`, height: 10, background: accent }} />
       </div>
@@ -103,7 +109,6 @@ export const QuickHookComposition = () => (
     width={1080}
     height={1920}
     defaultProps={{
-      hook: "Your launch, in one reel.",
       beats: DEFAULT_BEATS,
       accent: "#ff6b35",
       durationSeconds: 6,

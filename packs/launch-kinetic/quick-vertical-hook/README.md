@@ -18,7 +18,10 @@ Defaults 1080×1920, 30 fps, 6 s.
 
 ## Props
 
-- `hook` — hook line (default `Your launch, in one reel.`)
+- `hook` — main kinetic headline. With no hook, `title` supplies the headline; with neither, the original default appears.
+- `title` — optional label above an explicit hook.
+- `subtitle` — optional secondary line below the headline.
+- `footer` — optional label near the bottom of the text safe area.
 - `beats` — up to three beat lines
 - `accent` — accent colour (default `#ff6b35`)
 - `durationSeconds` — total length (default `6`)

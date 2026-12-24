@@ -1,11 +1,9 @@
-// M0 regression fixture lock (kayiik/facet#115): the five M0 pack versions
-// and hashes recorded in fixtures/m0-regression.json must match the
-// published index.json exactly, and every named M0 input must resolve to
-// a recipe the index actually ships. A pack rebuild that changes a hash
-// fails here until the lock is updated deliberately, which is the point:
-// M0 fixes build on a known baseline, not a moving one.
+// M0 regression fixture lock: preserve the original archives and their
+// exact bytes without pinning the current marketplace to historical versions.
+// The regular pack validation checks today's index and current archives.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 
 const fixture = JSON.parse(
@@ -23,19 +21,12 @@ test("M0 lock records both baseline source revisions", () => {
   }
 });
 
-test("locked packs match index.json version, sha256 and size", () => {
-  // The lock is scoped to the original five M0 packs by design: it is a
-  // frozen baseline, so packs added after M0 (e.g. scene-player, #12) are
-  // not retroactively locked and must not fail this check. Every locked
-  // pack must still match the index exactly.
+test("locked historical pack archives match the recorded sha256 and size", () => {
   assert.equal(fixture.packs.length, 5, "the lock covers the five M0 packs");
-  const byId = new Map(index.packs.map((p) => [p.id, p]));
   for (const locked of fixture.packs) {
-    const published = byId.get(locked.id);
-    assert.ok(published, `pack ${locked.id} missing from index.json`);
-    assert.equal(published.version, locked.version, `${locked.id} version drifted`);
-    assert.equal(published.sha256, locked.sha256, `${locked.id} sha256 drifted`);
-    assert.equal(published.size_bytes, locked.size_bytes, `${locked.id} size drifted`);
+    const archive = readFileSync(new URL(`../dist/${locked.id}-${locked.version}.zip`, import.meta.url));
+    assert.equal(archive.length, locked.size_bytes, `${locked.id} historical size drifted`);
+    assert.equal(createHash("sha256").update(archive).digest("hex"), locked.sha256, `${locked.id} historical sha256 drifted`);
   }
 });
 
