@@ -26,29 +26,27 @@ encoded. The player uses only installed code (matched Three.js r180 +
 GLTFLoader vendored in the recipe folder, see
 `scene-player/THREE-NOTICE.md`); no project-supplied script is loaded.
 
-## Clips and scale (facet#127)
+## Clips and scale
 
-A GLB may carry alternative takes — a run, a plant and a kick that all
-drive the same bones. Playing them all at once blends them into a pose
-that is none of them, so the intended take is declared, never guessed:
+A GLB may carry alternative takes that drive the same bones. Name the
+intended take to avoid blending unrelated animations:
 
-- `clip: "kick"` plays exactly that one clip; the mixer clock runs on
+- `clip: "walk"` plays exactly that one clip; the mixer clock runs on
   that clip's own duration, so a direct seek lands on its pose at that
   time.
-- `clips: ["plant", "kick"]` layers an intentional set.
+- `clips: ["walk", "wave"]` layers an intentional set.
 - With neither prop, a single-clip GLB plays its clip, and a multi-clip
   GLB fails in `init()`, before any frame is encoded. An unknown clip
   name also fails there.
 
 `scale: "preserve"` keeps the asset's own units (1 unit = 1 asset unit)
-instead of the default `scale: "normalize"` 2-unit fit, so world-space
-plant-drift and surface-separation measurements taken from the render
-stay in asset units (metres for the facet#127 fixture).
+instead of the default `scale: "normalize"` 2-unit fit. Measurements in
+model space stay in the units declared by the asset.
 
 Standard long-form props (`duration`/`durationSeconds`, `title`,
-`subtitle`, `beats`, `footer`) behave as in every pack (facet#100).
+`subtitle`, `beats`, `footer`) behave as in the other packs.
 
-## Directing: cuts, time, subjects, lenses, paths (facet-recipes#13)
+## Cuts, time, subjects, lenses and paths
 
 The director layer is a set of optional props, all sampled absolutely —
 a shuffled seek lands on the same pose as a sequential play, and none
@@ -72,18 +70,6 @@ of them changes a render that does not use them:
   tracks in model space, applied after the animation pose each frame.
   Unknown node names fail in `init()`.
 
-Coupled motion (an actor carrying a ball, a pass, a reception) is baked
-once into a plain key track by `bakeCoupledMotion` in
-`player-core.mjs` — the coupling is resolved a single time, with exact
-stitch keys on the carriers, and playback only samples the bake.
-Review-side checks live in the same core: `evaluateContactTargets`
-(declared joint↔object contacts), `checkOcclusion` (is the ball visible
-from the camera?), `detectFootSlide` and `reviewShot` (planted-foot
-slide + obscured ball over sampled frames).
-
-The worked example is `scene-player/football-example.mjs`: two actors
-exchange a moving ball across a cut, with a slow-motion pass, subject
-tracking, lens keys and contact targets — exercised end to end by the
-acceptance tests in `scene-player/check.mjs`. Football's own rules
-(goal line, scoreboard, net) live in that example layer, not in the
-player.
+Pass motion from your project as GLB animation clips or key tracks. The
+player renders those inputs; Facet's scene tools can inspect or prepare
+the assets before rendering.
