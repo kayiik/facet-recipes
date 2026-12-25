@@ -42,7 +42,7 @@ Pack: [`diorama-3d`](../packs/diorama-3d). Widescreen Canvas recipes.
 
 ### [Paper pop-up world](../packs/diorama-3d/popup-papercraft-world)
 
-> Use Facet's paper pop-up recipe to make an eight-second silent video of
+> Use Facet's pop-up papercraft recipe to make an eight-second silent video of
 > a paper village unfolding. Save it as `paper-village.mp4` in this project.
 
 ### [Miniature 3D flythrough](../packs/diorama-3d/threejs-flythrough)
@@ -140,7 +140,7 @@ Pack: [`vfx-and-foley`](../packs/vfx-and-foley).
 ## CLI usage
 
 ```sh
-facet recipes search "paper pop-up"
+facet recipes search papercraft
 facet recipes install diorama-3d
 facet recipes info popup-papercraft-world
 facet recipes list --json
