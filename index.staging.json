@@ -3,18 +3,18 @@
   "packs": [
     {
       "id": "art-motion",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "Art Motion",
       "summary": "Illustrated art styles: ink walkers, watercolour timelapses, risograph/woodcut posters and cut-paper collage.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/staging/dist/art-motion-0.2.0.zip",
-      "sha256": "f9eb26f7b615912d5982775a627fd07d0c39168170d1af9b81f5d25a75d646af",
-      "size_bytes": 17830,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/staging/dist/art-motion-0.2.1.zip",
+      "sha256": "a10db2107551ce1742418d82231ec8090895ca8f6b042fd8fe945dfb890935f4",
+      "size_bytes": 18766,
       "license": "MIT",
       "recipes": [
         {
           "id": "cut-paper-collage",
           "pack": "art-motion",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Cut Paper Collage",
           "summary": "Layered torn-paper collage \u2014 jagged sun, hills, drifting clouds and a bird \u2014 with motion held on twos like classic paper animation.",
           "contract": "canvas-frame",
@@ -33,7 +33,7 @@
         {
           "id": "ink-walker-scene",
           "pack": "art-motion",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Ink Walker Scene",
           "summary": "SVG-free ink-on-paper walking figure crossing the scene while the light cycles day to dusk to night to dawn.",
           "contract": "canvas-frame",
@@ -53,7 +53,7 @@
         {
           "id": "risograph-woodcut-poster",
           "pack": "art-motion",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Risograph Woodcut Poster",
           "summary": "Risograph / woodcut editorial poster: halftone sun, hatched mountains and dark foreground overprinted in three inks with a misregistration wobble.",
           "contract": "canvas-frame",
@@ -73,7 +73,7 @@
         {
           "id": "watercolour-timelapse",
           "pack": "art-motion",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Watercolour Timelapse",
           "summary": "A watercolour landscape revealed mark by mark, as if painted live: sky washes, hills, tree, then grass strokes.",
           "contract": "canvas-frame",

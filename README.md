@@ -118,6 +118,8 @@ python3 scripts/validate-packs.py --index index.staging.json
 Bump the pack and its recipe versions when packaged files change. Rebuild
 both indexes and add the new archive; keep previously shipped archives
 available to installations and replay packages pinned to them.
+From a Git checkout, the builder checks pack text for LF line endings before
+writing anything. If it lists files, save those files as LF and run it again.
 
 ## Vendored dependencies
 

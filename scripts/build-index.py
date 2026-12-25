@@ -20,11 +20,39 @@ Usage:
 import argparse
 import hashlib
 import json
+import os
+import subprocess
 import zipfile
 from pathlib import Path
 
 RAW_ROOT = "https://raw.githubusercontent.com/kayiik/facet-recipes"
 FIXED_DATE = (2026, 1, 1, 0, 0, 0)
+
+
+def check_pack_line_endings(root):
+    """Reject text that Git would rewrite when it lands in the registry."""
+    if not (root / ".git").exists():
+        return
+
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "--eol", "-z", "--cached", "--others", "--", "packs"],
+            capture_output=True,
+        )
+    except OSError as error:
+        raise SystemExit(f"Cannot check pack line endings: {error}") from error
+    if result.returncode:
+        raise SystemExit(f"Cannot check pack line endings: {os.fsdecode(result.stderr).strip()}")
+
+    paths = set()
+    for entry in result.stdout.split(b"\0"):
+        metadata, _, path = entry.partition(b"\t")
+        fields = metadata.split()
+        if len(fields) >= 2 and fields[1] in (b"w/crlf", b"w/mixed") and b"eol=lf" in fields[2:]:
+            paths.add(os.fsdecode(path))
+    if paths:
+        raise SystemExit("Save these pack files with LF line endings before rebuilding:\n  "
+                         + "\n  ".join(sorted(paths)))
 
 
 def pack_summary(recipe):
@@ -86,6 +114,7 @@ def main():
     ap.add_argument("--index", default="index.json", help="index filename relative to the root")
     args = ap.parse_args()
     root = Path(args.root)
+    check_pack_line_endings(root)
     dist_dir = root / args.dist
     dist_dir.mkdir(parents=True, exist_ok=True)
     packs_dir = root / "packs"
