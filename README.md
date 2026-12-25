@@ -5,14 +5,18 @@ Installable audiovisual recipes, styles and techniques for the
 compositions, their assets and dependencies, their parameter contracts,
 and the registry. Facet handles installing and running them.
 
+**Start here:** [Prompts for every recipe](docs/recipe-examples.md) ·
+[Set up Facet in OpenCode v2](https://github.com/kayiik/facet/blob/main/docs/opencode.md)
+
 ```sh
 facet recipes search "quick vertical hook"
 facet recipes install launch-kinetic
 facet recipes info quick-vertical-hook
 ```
 
-Use `canvas_compose` through Facet's CLI or MCP to render an installed
-recipe by ID. Read the recipe's props and supported shapes before rendering.
+Use `canvas_compose` through Facet's CLI or MCP to render an installed recipe.
+For Facet v0.1.0 use `recipe_dir`; newer builds also accept the recipe ID.
+Read the recipe's props and supported shapes before rendering.
 
 ## Recipe contracts
 
