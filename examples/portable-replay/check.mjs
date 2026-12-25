@@ -140,32 +140,34 @@ export function verifyPackage(root) {
       throw new Error(`${f}.kind: unknown reference kind ${JSON.stringify(ref.kind)}`);
     }
   });
-  for (const kind of ["player", "clip", "prop"]) {
-    if (!kinds.has(kind)) throw new Error(`references: at least one ${kind} reference is required`);
+  if (!kinds.has("clip") && !kinds.has("prop")) {
+    throw new Error("references: at least one clip or prop reference is required");
   }
   if (players !== 1) throw new Error(`references: exactly one player reference is required, got ${players}`);
 
   const expectations = manifest.expectations || {};
-  if (!Array.isArray(expectations.poses) || expectations.poses.length === 0) {
-    throw new Error("expectations.poses: at least one deterministic pose expectation is required");
+  const poses = expectations.poses ?? [];
+  if (!Array.isArray(poses)) {
+    throw new Error("expectations.poses: expected an array");
   }
-  for (const pose of expectations.poses) {
+  for (const pose of poses) {
     if (!assetByID.has(pose.asset_id) || !pose.take || !pose.joint || !(pose.fps > 0) || !(pose.frame >= 0) ||
         !Array.isArray(pose.position) || pose.position.length !== 3 || !(pose.tolerance_m > 0)) {
       throw new Error("expectations.poses: incomplete pose expectation");
     }
   }
-  const contact = expectations.contact || {};
-  if (!assetByID.has(contact.asset_id) || !contact.take || !contact.support_joint || !contact.foot_joint ||
+  const contact = expectations.contact;
+  if (contact != null && (!assetByID.has(contact.asset_id) || !contact.take || !contact.support_joint || !contact.foot_joint ||
       !contact.ball_joint || !(contact.fps > 0) || !(contact.tolerance > 0) ||
       !Number.isInteger(contact.support_start_frame) || !Number.isInteger(contact.support_end_frame) ||
-      !Number.isInteger(contact.impact_frame)) {
+      !Number.isInteger(contact.impact_frame))) {
     throw new Error("expectations.contact: incomplete contact expectation");
   }
-  if (!Array.isArray(expectations.props) || expectations.props.length === 0) {
-    throw new Error("expectations.props: at least one prop expectation is required");
+  const props = expectations.props ?? [];
+  if (!Array.isArray(props)) {
+    throw new Error("expectations.props: expected an array");
   }
-  for (const prop of expectations.props) {
+  for (const prop of props) {
     const entry = assetByID.get(prop.asset_id);
     if (!entry || entry.asset.kind !== "mesh" || !prop.name || prop.triangles < 1) {
       throw new Error("expectations.props: incomplete prop expectation");
@@ -182,7 +184,7 @@ export function verifyPackage(root) {
     }
     if (asset.kind === "animation") {
       const names = (doc.animations || []).map((clip) => clip.name);
-      assert.ok(names.includes("kick"), `${asset.path} must carry the kick take`);
+      assert.ok(names.length > 0, `${asset.path} must carry an animation`);
     } else if (asset.kind === "mesh") {
       assert.ok((doc.meshes || []).length > 0, `${asset.path} must carry a mesh`);
       assert.equal((doc.animations || []).length, 0, `${asset.path} must be a rigid prop with no clips`);

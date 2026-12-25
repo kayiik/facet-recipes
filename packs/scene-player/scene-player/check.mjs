@@ -2,8 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { animationTime, bakeCoupledMotion, checkOcclusion, createTimeline, createTimeRemap, cutGaps, detectFootSlide, distance, evaluateContactTargets, focalToFov, frameState, modelScale, offsetTrack, pointThroughModel, remapSourceTime, remapTime, requireModel, requireResourceURL, reviewShot, sampleLens, sampleScalarTrack, sampleTrack, seededRandom, selectClips, subjectTracks, timelineState, trackThroughModel } from "./player-core.mjs";
-import { buildExchange, controllerAt, exchangeContactReport, isGoal, netClamp, createScoreboard, recordGoal, sampleExchange, EXCHANGE, GOAL } from "./football-example.mjs";
+import { animationTime, createTimeline, createTimeRemap, focalToFov, frameState, modelScale, offsetTrack, pointThroughModel, remapTime, requireModel, requireResourceURL, sampleLens, sampleScalarTrack, sampleTrack, seededRandom, selectClips, subjectTracks, timelineState, trackThroughModel } from "./player-core.mjs";
 
 test("seeded deterministic", () => {
   const a = seededRandom(7), b = seededRandom(7);
@@ -100,7 +99,7 @@ test("GLB external resources refused, staged model and embedded data allowed", (
   assert.throws(() => requireResourceURL("../tex.png", model), /external GLB resource refused/);
 });
 
-// --- Director layer (facet-recipes#13, M4.1) ----------------------------
+// Optional playback controls.
 
 test("time remap: slow segment stretches output, boundaries exact", () => {
   const remap = createTimeRemap([
@@ -109,15 +108,10 @@ test("time remap: slow segment stretches output, boundaries exact", () => {
     { from: 2.4, to: 6, rate: 1 },
   ], 6);
   assert.ok(Math.abs(remap.outputDuration - 7.8) < 1e-9); // 1.8 + 0.6/0.25 + 3.6
-  // Boundary source times are hit exactly from the output side, and the
-  // inverse map round-trips — positions at the boundaries are preserved.
-  for (const b of [0, 1.8, 2.4, 6]) {
-    assert.equal(remapTime(remap, remapSourceTime(remap, b)), b);
-  }
-  // Inside the slow segment, output time advances 4x the source time.
-  const mid = remapSourceTime(remap, 2.1);
-  assert.equal(remapTime(remap, mid), 2.1);
-  assert.ok(mid > 1.8 + 0.3); // 0.3 source seconds took >0.3 output seconds
+  assert.equal(remapTime(remap, 1.8), 1.8);
+  assert.ok(Math.abs(remapTime(remap, 3) - 2.1) < 1e-9);
+  assert.ok(Math.abs(remapTime(remap, 4.2) - 2.4) < 1e-9);
+  assert.ok(Math.abs(remapTime(remap, 7.8) - 6) < 1e-9);
   // No remap declared = identity over the duration.
   const id = createTimeRemap([], 5);
   assert.equal(id.outputDuration, 5);
@@ -129,7 +123,7 @@ test("time remap: slow segment stretches output, boundaries exact", () => {
   assert.throws(() => createTimeRemap([{ from: 0, to: 1, rate: 1 }], 2), /full duration/);
 });
 
-test("cut timeline: state resolves across the cut, gaps measured honestly", () => {
+test("cut timeline: each shot uses its own clip time", () => {
   const tl = createTimeline([
     { clip: "a", from: 0, to: 3, clipIn: 0 },
     { clip: "b", from: 3, to: 6, clipIn: 10 },
@@ -142,35 +136,6 @@ test("cut timeline: state resolves across the cut, gaps measured honestly", () =
   assert.equal(timelineState(tl, 5).clipTime, 12);
   assert.throws(() => createTimeline([{ clip: "a", from: 0, to: 2 }, { clip: "b", from: 3, to: 4 }]), /must start where/);
   assert.throws(() => createTimeline([{ from: 0, to: 1 }]), /name a clip/);
-  // A continuous sampler has no gap at the cut; a jumping one is reported.
-  const smooth = (i, t) => [t, 0, 0];
-  assert.deepEqual(cutGaps(tl, smooth), [{ at: 3, gap: 0 }]);
-  const broken = (i, t) => (i === 0 ? [t, 0, 0] : [t, 0.5, 0]);
-  assert.equal(cutGaps(tl, broken)[0].gap, 0.5);
-});
-
-test("coupled bake: stitches land exactly on the carriers, arc between", () => {
-  const carrier = (t) => [t, 0.11, 0];
-  const receiver = (t) => [4 + 0.5 * t, 0.11, 0];
-  const bake = bakeCoupledMotion({ fps: 60, duration: 4, carrier, releaseAt: 1, receiver, receiveAt: 2, arcHeight: 0.6 });
-  const at = (t) => sampleTrack(bake.keys, t);
-  assert.deepEqual(at(0.5), carrier(0.5));            // carried before release
-  assert.deepEqual(at(1), carrier(1));                // release stitch is exact
-  assert.deepEqual(at(2), receiver(2));               // receive stitch is exact
-  assert.deepEqual(at(3), receiver(3));               // carried after receive
-  assert.ok(at(1.5)[1] > 0.11 + 0.5);                 // arc apex near mid-flight
-  assert.throws(() => bakeCoupledMotion({ fps: 60, duration: 4, carrier, releaseAt: 2, receiver, receiveAt: 2 }), /releaseAt < receiveAt/);
-});
-
-test("contact targets: hit inside tolerance, miss outside", () => {
-  const pos = (name, t) => (name === "ball" ? [t, 0, 0] : [0, 0, 0]);
-  const [hit, miss] = evaluateContactTargets([
-    { joint: "foot", object: "ball", at: 0.1, tolerance: 0.2 },
-    { joint: "foot", object: "ball", at: 2, tolerance: 0.2 },
-  ], pos);
-  assert.equal(hit.hit, true);
-  assert.equal(hit.distance, 0.1);
-  assert.equal(miss.hit, false);
 });
 
 test("subject tracking: camera and lookAt keep fixed offsets from the subject", () => {
@@ -182,18 +147,17 @@ test("subject tracking: camera and lookAt keep fixed offsets from the subject", 
 });
 
 test("model transform: directing tracks map through the player's centre/scale", () => {
-  // The two-actor fixture's recenter (facet-recipes#18): centre
-  // [0.880569, -, 0.2025] with min.y -0.01 at preserve scale.
-  const t = { shift: [-0.880569, 0.01, -0.2025], scale: 1 };
-  assert.deepEqual(pointThroughModel([0.880569, 0, 0.2025], t), [0, 0.01, 0]);
+  const t = { shift: [-2, 0.5, -1], scale: 1 };
+  assert.deepEqual(pointThroughModel([2, 0, 1], t), [0, 0.5, 0]);
   // A subject and its camera offset, composed in asset space, land the
   // offset's distance from the RENDERED subject after the mapping.
   const keys = [{ t: 0, v: [0, 0, 0] }, { t: 2, v: [4, 0, 0] }];
   const { cameraTrack } = subjectTracks(keys, { cameraOffset: [0, 2, 5] });
   const mapped = trackThroughModel(cameraTrack, t);
   const subject = trackThroughModel(keys, t);
-  assert.ok(Math.abs(distance(sampleTrack(mapped, 1), sampleTrack(subject, 1)) - Math.hypot(2, 5)) < 1e-12,
-    "offset distance preserved at preserve scale");
+  const camera = sampleTrack(mapped, 1);
+  const focus = sampleTrack(subject, 1);
+  assert.deepEqual(camera.map((coordinate, axis) => coordinate - focus[axis]), [0, 2, 5]);
   // At normalize scale the offset scales with the model.
   const t2 = { shift: [0, 0, 0], scale: 0.5 };
   assert.deepEqual(pointThroughModel([2, 2, 5], t2), [1, 1, 2.5]);
@@ -209,129 +173,4 @@ test("lens: focal length maps to fov and samples seek-stably", () => {
   assert.equal(sampleLens(keys, 4).focal, 50);
   assert.equal(sampleScalarTrack(keys, 2), 39);
   assert.throws(() => focalToFov(0), /focal/);
-});
-
-test("occlusion: sphere crossing the view segment obscures, others do not", () => {
-  const cam = [0, 1, 5], ball = [0, 1, 0];
-  assert.equal(checkOcclusion(cam, ball, 0.11, [{ center: [0, 1, 2.5], radius: 0.4 }]).obscured, true);
-  assert.equal(checkOcclusion(cam, ball, 0.11, [{ center: [2, 1, 2.5], radius: 0.4 }]).obscured, false);
-  assert.equal(checkOcclusion(cam, ball, 0.11, [{ center: [0, 1, -2], radius: 0.4 }]).obscured, false); // behind the ball
-  assert.equal(checkOcclusion(cam, ball, 0.11, []).obscured, false);
-});
-
-// --- Acceptance (facet-recipes#13): the football exchange ---------------
-
-test("acceptance: two actors exchange a moving ball across a cut", () => {
-  const scene = buildExchange();
-  const at = (t) => sampleExchange(scene, remapSourceTime(scene.remap, t));
-  // A carries, the ball flies the cut, B receives and carries on.
-  assert.equal(controllerAt(1), "A");
-  assert.equal(controllerAt(EXCHANGE.cutAt), "flight");
-  assert.equal(controllerAt(4), "B");
-  assert.equal(at(1).controller, "A");
-  assert.equal(at(4).controller, "B");
-  // The ball is moving at the cut and airborne.
-  assert.ok(distance(at(EXCHANGE.cutAt).ball, at(EXCHANGE.cutAt - 0.1).ball) > 0.02);
-  assert.ok(at(EXCHANGE.cutAt).ball[1] > 0.4);
-  // Position is continuous across the cut (limits from both sides agree),
-  // and the baked track shows no gap at the cut boundary.
-  const eps = 1e-4;
-  assert.ok(distance(at(EXCHANGE.cutAt - eps).ball, at(EXCHANGE.cutAt + eps).ball) < 2e-3);
-  assert.deepEqual(cutGaps(scene.timeline, (i, t) => sampleTrack(scene.ballTrack.keys, t)), [{ at: EXCHANGE.cutAt, gap: 0 }]);
-  // The shot switches at the cut while the ball does not jump.
-  assert.equal(at(EXCHANGE.cutAt - 0.01).clip, "a-pass");
-  assert.equal(at(EXCHANGE.cutAt + 0.01).clip, "b-receive");
-  // Both declared contact targets hit: A's foot at the pass, B's at the take.
-  const report = exchangeContactReport(scene);
-  assert.deepEqual(report.map((r) => r.hit), [true, true]);
-});
-
-test("acceptance: slow-motion boundaries preserve position", () => {
-  const scene = buildExchange();
-  for (const b of [EXCHANGE.slowmo.from, EXCHANGE.slowmo.to]) {
-    const outB = remapSourceTime(scene.remap, b);
-    const viaRemap = sampleExchange(scene, outB);
-    assert.equal(viaRemap.t, b); // the boundary maps to itself exactly
-    assert.deepEqual(viaRemap.ball, sampleTrack(scene.ballTrack.keys, b));
-    // Approaching the boundary from inside the slow segment lands on the
-    // same pose: no drift accumulates across the rate change.
-    const before = sampleExchange(scene, outB - 1e-6);
-    assert.ok(distance(before.ball, viaRemap.ball) < 1e-3);
-  }
-  // The slow segment really is slower: it takes 2.4 output seconds.
-  assert.equal(
-    remapSourceTime(scene.remap, EXCHANGE.slowmo.to) - remapSourceTime(scene.remap, EXCHANGE.slowmo.from),
-    (EXCHANGE.slowmo.to - EXCHANGE.slowmo.from) / EXCHANGE.slowmo.rate,
-  );
-});
-
-test("acceptance: shuffled seek matches the sequential pose", () => {
-  const scene = buildExchange();
-  const total = Math.round(scene.remap.outputDuration * EXCHANGE.fps);
-  const frames = [...Array(total + 1).keys()].map((i) => i / EXCHANGE.fps);
-  const sequential = new Map(frames.map((t) => [t, sampleExchange(scene, t)]));
-  const shuffled = [...frames];
-  const rand = seededRandom(1234);
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  assert.notDeepEqual(shuffled, frames); // the shuffle really reordered
-  for (const t of shuffled) assert.deepEqual(sampleExchange(scene, t), sequential.get(t));
-});
-
-test("acceptance: review detects foot slide AND obscured ball in a broken control, neither in the healthy one", () => {
-  const scene = buildExchange();
-  const framesAt = (fps = 60) => {
-    const out = [];
-    const total = Math.round(scene.remap.outputDuration * fps);
-    for (let i = 0; i <= total; i++) {
-      const s = sampleExchange(scene, i / fps);
-      out.push({ t: s.t, joints: { foot_l: s.supportA }, ball: s.ball, camera: s.camera });
-    }
-    return out;
-  };
-  const defender = [{ center: [0.3, 0.9, -2.5], radius: 0.35 }]; // off the view line
-  const healthy = reviewShot({ frames: framesAt(), plant: scene.plant, slideTolerance: 0.01, occluders: defender, ballRadius: EXCHANGE.ballRadius });
-  assert.deepEqual(healthy, { problems: [], ok: true });
-
-  // Deliberately broken: the planted foot drags 6 cm inside its plant
-  // window, and a body crosses the camera→ball line around the pass.
-  const brokenFrames = framesAt().map((f) => {
-    const g = { ...f, joints: { foot_l: [...f.joints.foot_l] } };
-    if (f.t >= scene.plant.from && f.t <= scene.plant.to) {
-      g.joints.foot_l[0] += 0.06 * ((f.t - scene.plant.from) / (scene.plant.to - scene.plant.from));
-    }
-    return g;
-  });
-  const crossing = (t) => {
-    if (t < 1.9 || t > 2.1) return defender;
-    const s = sampleExchange(scene, remapSourceTime(scene.remap, t));
-    const mid = [(s.camera[0] + s.ball[0]) / 2, (s.camera[1] + s.ball[1]) / 2, (s.camera[2] + s.ball[2]) / 2];
-    return [{ center: mid, radius: 0.5 }];
-  };
-  const broken = reviewShot({ frames: brokenFrames, plant: scene.plant, slideTolerance: 0.01, occluders: crossing, ballRadius: EXCHANGE.ballRadius });
-  const kinds = new Set(broken.problems.map((p) => p.kind));
-  assert.equal(broken.ok, false);
-  assert.ok(kinds.has("foot-slide"), "broken control must detect the planted-foot slide");
-  assert.ok(kinds.has("ball-obscured"), "broken control must detect the obscured ball");
-  const slide = detectFootSlide(brokenFrames, scene.plant, 0.01);
-  assert.ok(slide.maxDrift > 0.05 && slide.slide);
-});
-
-test("football rules live in the example: goal, net, scoreboard", () => {
-  assert.equal(isGoal([GOAL.line + 0.1, 1.0, 0]), true);
-  assert.equal(isGoal([GOAL.line + 0.1, 1.0, GOAL.halfWidth + 0.1]), false); // wide
-  assert.equal(isGoal([GOAL.line + 0.1, GOAL.barHeight + 0.1, 0]), false);   // over the bar
-  assert.equal(isGoal([GOAL.line - 0.1, 1.0, 0]), false);                    // not over the line
-  const through = [GOAL.line + GOAL.netDepth + 1, 1.0, 0];
-  assert.deepEqual(netClamp(through), [GOAL.line + GOAL.netDepth, 1.0, 0]);  // net holds it
-  assert.deepEqual(netClamp([1, 1, 0]), [1, 1, 0]);                          // untouched elsewhere
-  const sb = createScoreboard();
-  recordGoal(sb, "home"); recordGoal(sb, "away"); recordGoal(sb, "home");
-  assert.deepEqual(sb, { home: 2, away: 1 });
-  assert.throws(() => recordGoal(sb, "ref"), /unknown side/);
-  // The exchange itself produces no goal: the ball never reaches the line.
-  const scene = buildExchange();
-  for (let i = 0; i <= 360; i++) assert.equal(isGoal(sampleTrack(scene.ballTrack.keys, i / 60)), false);
 });

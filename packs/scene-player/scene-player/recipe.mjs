@@ -42,7 +42,7 @@ let director = null;   // { remap, timeline, sourceDuration, lensKeys, cameraTra
 let clipActions = new Map(); // clip name -> AnimationAction (cut timelines)
 let objectPaths = [];  // [{ node, keys }] — named nodes driven by tracks
 
-// cyan-body look (facet#127): fine, luminous cyan lines wrapping the
+// The cyan-body look draws fine, luminous cyan lines over the
 // body itself — head, torso and limbs — against the dark background, with
 // no floor. Each mesh keeps a near-black body material (so the body's own
 // surface occludes the far-side lines) and gains a wireframe overlay on
@@ -50,7 +50,7 @@ let objectPaths = [];  // [{ node, keys }] — named nodes driven by tracks
 // lines deform with the skin under the mixer exactly as the body does.
 // A rigid overlay is an identity-transform *child* of its mesh: a sibling
 // with a copied transform froze in place when a clip animated the mesh
-// node itself (the moving-ball defect, facet-recipes PR #17), while a
+// node itself, while a
 // child inherits the node's animation exactly.
 function applyCyanBody(root) {
   const wireMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: true, transparent: true, opacity: 0.9 });

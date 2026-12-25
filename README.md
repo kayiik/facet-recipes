@@ -1,18 +1,29 @@
 # facet-recipes
 
-Curated, deterministic, JS-native motion recipes, style packs, and VFX for [`kayiik/facet`](https://github.com/kayiik/facet).
+Installable audiovisual recipes, styles and techniques for the
+[Facet toolbox](https://github.com/kayiik/facet). This repository owns the
+compositions, their assets and dependencies, their parameter contracts,
+and the registry. Facet handles installing and running them.
 
-> **Status:** Repository initialized as part of the [Facet Program Roadmap (`kayiik/facet#17`)](https://github.com/kayiik/facet/issues/17). Pack implementation is tracked under [Milestone M2 (`kayiik/facet#20`)](https://github.com/kayiik/facet/issues/20).
+```sh
+facet recipes search "quick vertical hook"
+facet recipes install launch-kinetic
+facet recipes info quick-vertical-hook
+```
 
-## Planned Contracts (JS/Web Only — Zero Python Engines)
+Use `canvas_compose` through Facet's CLI or MCP to render an installed
+recipe by ID. Read the recipe's props and supported shapes before rendering.
 
-Every recipe installed via `facet recipes install <pack>` runs offline on `facet`'s existing Node.js + headless Chromium + FFmpeg stack under one of three deterministic contracts:
+## Recipe contracts
+
+Recipes use Facet's optional runtimes and can render offline once their
+components and assets are available:
 
 - **`remotion`** — React/TSX compositions driven by `useCurrentFrame()`
 - **`hyperframes`** — HTML + locally installed GSAP timelines
-- **`canvas-frame`** — pure JS/TS `renderFrame(ctx, state)` rendered via stopped-clock Chromium CDP capture (`kayiik/facet#33`)
+- **`canvas-frame`** — JS `renderFrame(ctx, state)` driven by Facet's frame clock
 
-## Standard long-form props (0.2.0, kayiik/facet#100)
+## Standard long-form props
 
 Every recipe in every pack declares the same standard props in its
 `props_schema`, honoured by `facet`'s `canvas_compose` dispatch for all
@@ -30,56 +41,55 @@ three contracts:
 - `footer` — opt-in footer label. Baked-in footer labels were removed in
   0.2.0; a footer renders only when the caller passes one.
 
-Recipe-specific props (palette, inks, seed, steps, …) are unchanged, and
-renders without the standard props look as before except for the removed
-baked footers. Rendering at an aspect a recipe does not declare now warns
-in dispatch instead of silently stretching the layout. Stock video in a
+Rendering at an aspect a recipe does not declare warns in dispatch.
+Stock video in a
 canvas-frame recipe must go through the harness `drawVideo(ctx, video, t)`
 helper, which awaits the `seeked` event before drawing, so stock renders
 are frame-deterministic; `validate-packs.py` rejects entries that set
 `currentTime` without it.
 
-## Starter Packs
+## Packs
 
-| Pack | Tracking Issue | Focus | Status |
-| --- | --- | --- | --- |
-| `editorial-explainer` | [`kayiik/facet#35`](https://github.com/kayiik/facet/issues/35) / [`#10`](https://github.com/kayiik/facet/issues/10) | `Rough.js` spatial-board maps, step-pipeline decks, Vox/whiteboard grammars | planned |
-| `launch-kinetic` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | SaaS launch reels, kinetic typography, webpage showcase, anime UI punch | **shipped 0.1.0** |
-| `vfx-and-foley` | [`kayiik/facet#36`](https://github.com/kayiik/facet/issues/36) | Procedural WAV foley, curated seeded `pixelfx`, seekable `Lottie` micro-icons | **shipped 0.1.0** |
-| `art-motion` | [`kayiik/facet#37`](https://github.com/kayiik/facet/issues/37) | Ink-on-paper walkers, watercolour timelapses, risograph/woodcut, cut-paper | **shipped 0.1.0** |
-| `diorama-3d` | [`kayiik/facet#37`](https://github.com/kayiik/facet/issues/37) | Pop-up papercraft worlds, `Zdog` pseudo-3D diagrams, opt-in `Three.js`/R3F | **shipped 0.1.0** |
-
-### `art-motion` 0.1.0 — illustrated art styles (`canvas-frame`, 1920×1080, 24 fps)
+### `art-motion` — illustrated motion (`canvas-frame`)
 
 - `ink-walker-scene` (6 s) — SVG-style ink-on-paper figure walking a horizon, day/night lighting cycle. Props: `palette` (day-night/day/night), `speed`.
 - `watercolour-timelapse` (8 s) — deterministic mark-by-mark drawing reveal (260 seeded marks). Props: `palette` (meadow/dusk/mono).
 - `risograph-woodcut-poster` (5 s) — overprint halftone/woodcut editorial motion, three inks. Props: `inks` (teal-red/blue-orange).
 - `cut-paper-collage` (6 s) — layered torn-paper motion held on twos, bird flies across. Props: `palette` (sunset/meadow).
 
-### `diorama-3d` 0.1.0 — 3D / pseudo-3D worlds (`canvas-frame`, 1920×1080, 24 fps)
+### `diorama-3d` — 3D and pseudo-3D worlds (`canvas-frame`)
 
 - `popup-papercraft-world` (6 s) — hinged cardstock diorama that unfolds: flaps swing open, house and trees pop up, tilt-shift macro lens.
 - `zdog-pseudo3d-diagram` (6 s) — lightweight zero-WebGL pseudo-3D explainer props (Zdog v1.1.3, MIT, vendored).
 - `threejs-flythrough` (8 s) — opt-in Three.js r180 camera flythrough over a seeded low-poly valley (Three.js r180, MIT, vendored). Three.js is **not** in the default `facet` install; it ships inside this pack only.
 
-### `launch-kinetic` 0.1.0 — product launch promos
+### `launch-kinetic` — kinetic text and product showcases
 
 - `saas-launch-reel` (`remotion`) — three-act kinetic-type product reveal.
 - `website-showcase` (`hyperframes`) — captured-UI zoom with anchored callouts.
 - `anime-ui-punch` (`hyperframes`) — sakuga-style impact, burst, smoke and shake.
 - `quick-vertical-hook` (`remotion`) — one-prompt JSON-spec 9:16 reel.
 
-### `vfx-and-foley` 0.1.0 — procedural VFX and sound
+### `vfx-and-foley` — visual effects and sound
 
 - `procedural-foley` (`canvas-frame`) — seeded pure-JS WAV generator and visualizer.
 - `pixel-vfx-pack` (`canvas-frame`) — 20 curated seeded pixel effects.
 - `lottie-micro-icons` (`hyperframes`) — seekable vector icon kit.
 
+[`editorial-explainer`](packs/editorial-explainer) contains visual
+explanations, diagrams and step-by-step compositions.
+[`scene-player`](packs/scene-player) renders a local GLB with optional
+animation clips, camera tracks and timed cuts.
+
 ## Marketplace Registry
 
-Packs are indexed in a SHA-256-verified `index.json` consumed by `facet recipes search / info / install / verify / remove` ([`kayiik/facet#34`](https://github.com/kayiik/facet/issues/34)). All ported recipes must originate from compatible permissive licenses (`MIT` / `Apache-2.0`) with full attribution and zero demo-only mascots or proprietary fonts.
+Packs are indexed in `index.json`; Facet verifies their archives against
+the listed SHA-256. Use permissively licensed assets and libraries with
+clear attribution.
 
-The default registry URL is `https://raw.githubusercontent.com/kayiik/facet-recipes/main/index.json`.
+The default registry uses [main](https://raw.githubusercontent.com/kayiik/facet-recipes/main/index.json).
+To test both repositories' staging branches, set `FACET_RECIPES_REGISTRY_URL`
+to `https://raw.githubusercontent.com/kayiik/facet-recipes/staging/index.staging.json`.
 
 ## Layout
 
@@ -98,20 +108,18 @@ THIRD_PARTY_NOTICES.md              # attribution + provenance for every vendore
 ## Building and verifying
 
 ```bash
-python3 scripts/validate-packs.py packs            # 14 recipes, 0 failures
-node --test "packs/*/*/check.mjs"                  # per-recipe checks
-python3 scripts/build-index.py                     # rebuilds dist/ + index.json
+node --test "packs/*/*/check.mjs" scripts/check-hyperframes.mjs examples/portable-replay/check.mjs
+python3 scripts/build-index.py
+python3 scripts/build-index.py --archive-ref staging --index index.staging.json
 python3 scripts/validate-packs.py --index index.json
+python3 scripts/validate-packs.py --index index.staging.json
 ```
 
-Render a recipe with the facet canvas-frame runner (from a `kayiik/facet` checkout at a commit that includes `scripts/canvas-runner.mjs`):
-
-```bash
-node scripts/canvas-runner.mjs --recipe-dir packs/art-motion/ink-walker-scene \
-  --browser <chrome-headless-shell> --output /tmp/ink.mp4 --determinism-check
-```
-
-**Merge order note:** `index.json` is generated from whatever packs are present, so parallel pack PRs (e.g. #36's `launch-kinetic` / `vfx-and-foley`) will touch the same file. Whoever lands second re-runs `python3 scripts/build-index.py` and pushes the regenerated `index.json` + `dist/` zips.
+Bump the pack and its recipe versions when packaged files change. Rebuild
+both indexes and add the new archive; keep previously shipped archives
+available to installations and replay packages pinned to them.
+From a Git checkout, the builder checks pack text for LF line endings before
+writing anything. If it lists files, save those files as LF and run it again.
 
 ## Vendored dependencies
 

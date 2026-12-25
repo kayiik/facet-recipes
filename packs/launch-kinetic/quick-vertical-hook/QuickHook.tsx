@@ -37,13 +37,19 @@ const DEFAULT_BEATS = ["One prompt", "One render", "One reel"];
 export const QuickHook: React.FC<QuickHookProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
-  const hook = props.title || props.hook || "Your launch, in one reel.";
+  const hook = props.hook?.trim() || props.title?.trim() || "Your launch, in one reel.";
+  const title = props.hook?.trim() ? props.title?.trim() : undefined;
+  const subtitle = props.subtitle?.trim();
+  const footer = props.footer?.trim();
   const beats = props.beats && props.beats.length > 0 ? props.beats : DEFAULT_BEATS;
   const accent = props.accent || "#ff6b35";
   const seconds = frame / fps;
   const words = hook.split(" ");
   const wordSize = Math.round(width * 0.11);
   const beatSize = Math.round(width * 0.055);
+  const hookTravel = subtitle ? Math.min(50, height * 0.04) : 50;
+  const beatGap = footer ? Math.min(20, height / 96) : 20;
+  const beatPaddingY = footer ? Math.min(18, height * 18 / 1920) : 18;
 
   // Hook words: 0–2.5s. Beats: 2.5–5s. Progress bar runs the whole reel,
   // using the real reel length (durationInFrames / fps) so it stays in
@@ -58,9 +64,10 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
     // The words cover only ~4% of the tall 9:16 frame.
     <AbsoluteFill style={{ background: "radial-gradient(700px 1000px at 50% 28%, #1e1e33 0%, #101018 75%)", fontFamily: "sans-serif", overflow: "hidden" }}>
       <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.16, display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
+        {title && <div style={{ width: "100%", textAlign: "center", color: accent, fontSize: Math.round(width * .045), fontWeight: 700, marginBottom: height * .012 }}>{title}</div>}
         {words.map((word, i) => {
           const s = spring({ frame: frame - i * 3, fps, config: { damping: 11, stiffness: 200 } });
-          const y = interpolate(s, [0, 1], [50, 0]);
+          const y = interpolate(s, [0, 1], [hookTravel, 0]);
           const jitter = (random(`quick-vertical-hook:jitter:${i}`) - 0.5) * 6;
           // Frame 0 is the poster: words are visible at full opacity and
           // settle upward from a 50px offset, instead of fading in from
@@ -71,8 +78,9 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
             </span>
           );
         })}
+        {subtitle && <div style={{ width: "100%", textAlign: "center", color: "#dee2e6", fontSize: Math.round(width * .047), marginTop: height * 0.012 + hookTravel + 3 }}>{subtitle}</div>}
       </div>
-      <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.48, display: "flex", flexDirection: "column", gap: 20 }}>
+      <div style={{ position: "absolute", left: width * 0.1, right: width * 0.1, top: height * 0.48, display: "flex", flexDirection: "column", gap: beatGap }}>
         {beats.slice(0, Math.max(3, beats.length)).map((beat, i) => {
           // Beats sequence across the back half of whatever duration
           // was asked for (facet#100), not fixed 2.5s + 0.8s steps.
@@ -81,12 +89,13 @@ export const QuickHook: React.FC<QuickHookProps> = (props) => {
           const x = interpolate(s, [0, 1], [-40, 0]);
           const opacity = interpolate(s, [0, 1], [0, 1]);
           return (
-            <div key={i} style={{ transform: `translateX(${x}px)`, opacity, background: "#1a1a26", borderLeft: `8px solid ${accent}`, borderRadius: 12, padding: "18px 24px", fontSize: beatSize, fontWeight: 700, color: "#dee2e6" }}>
+            <div key={i} style={{ transform: `translateX(${x}px)`, opacity, background: "#1a1a26", borderLeft: `8px solid ${accent}`, borderRadius: 12, padding: `${beatPaddingY}px 24px`, fontSize: beatSize, fontWeight: 700, color: "#dee2e6" }}>
               {beat}
             </div>
           );
         })}
       </div>
+      {footer && <div style={{ position: "absolute", left: width * .1, right: width * .1, bottom: height * .15, color: "#dee2e6", textAlign: "center", fontSize: Math.round(width * .04), fontWeight: 600 }}>{footer}</div>}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: height * 0.06, height: 10, background: "#2a2a3a" }}>
         <div style={{ width: `${progress * 100}%`, height: 10, background: accent }} />
       </div>
@@ -103,7 +112,6 @@ export const QuickHookComposition = () => (
     width={1080}
     height={1920}
     defaultProps={{
-      hook: "Your launch, in one reel.",
       beats: DEFAULT_BEATS,
       accent: "#ff6b35",
       durationSeconds: 6,

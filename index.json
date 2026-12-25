@@ -3,18 +3,18 @@
   "packs": [
     {
       "id": "art-motion",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "title": "Art Motion",
       "summary": "Illustrated art styles: ink walkers, watercolour timelapses, risograph/woodcut posters and cut-paper collage.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/art-motion-0.2.0.zip",
-      "sha256": "f9eb26f7b615912d5982775a627fd07d0c39168170d1af9b81f5d25a75d646af",
-      "size_bytes": 17830,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/art-motion-0.2.1.zip",
+      "sha256": "a10db2107551ce1742418d82231ec8090895ca8f6b042fd8fe945dfb890935f4",
+      "size_bytes": 18766,
       "license": "MIT",
       "recipes": [
         {
           "id": "cut-paper-collage",
           "pack": "art-motion",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Cut Paper Collage",
           "summary": "Layered torn-paper collage \u2014 jagged sun, hills, drifting clouds and a bird \u2014 with motion held on twos like classic paper animation.",
           "contract": "canvas-frame",
@@ -33,7 +33,7 @@
         {
           "id": "ink-walker-scene",
           "pack": "art-motion",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Ink Walker Scene",
           "summary": "SVG-free ink-on-paper walking figure crossing the scene while the light cycles day to dusk to night to dawn.",
           "contract": "canvas-frame",
@@ -53,7 +53,7 @@
         {
           "id": "risograph-woodcut-poster",
           "pack": "art-motion",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Risograph Woodcut Poster",
           "summary": "Risograph / woodcut editorial poster: halftone sun, hatched mountains and dark foreground overprinted in three inks with a misregistration wobble.",
           "contract": "canvas-frame",
@@ -73,7 +73,7 @@
         {
           "id": "watercolour-timelapse",
           "pack": "art-motion",
-          "version": "0.2.0",
+          "version": "0.2.1",
           "title": "Watercolour Timelapse",
           "summary": "A watercolour landscape revealed mark by mark, as if painted live: sky washes, hills, tree, then grass strokes.",
           "contract": "canvas-frame",
@@ -262,18 +262,18 @@
     },
     {
       "id": "launch-kinetic",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "title": "Launch Kinetic",
       "summary": "Product launch promos, kinetic typography, anime UI punch and 9:16 hooks \u2014 SaaS launch reels, webpage showcases, and one-prompt vertical reels.",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/launch-kinetic-0.2.2.zip",
-      "sha256": "21f8588f29c6a3c333be924f6eb2bce3af7a024096a44968307740d512e8c82e",
-      "size_bytes": 2469760,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/launch-kinetic-0.2.3.zip",
+      "sha256": "3e8180ac8e43c9154b9662aeadcde10b3030dd2adbf7f814ecc38b4caad26fcc",
+      "size_bytes": 2470136,
       "license": "MIT",
       "recipes": [
         {
           "id": "anime-ui-punch",
           "pack": "launch-kinetic",
-          "version": "0.2.2",
+          "version": "0.2.3",
           "title": "Anime UI Punch",
           "summary": "Anime UI punch: squash-and-overshoot impact card with radial burst lines, smoke puffs, screen shake and flash \u2014 sakuga-style, offline GSAP, deterministic.",
           "contract": "hyperframes",
@@ -295,7 +295,7 @@
         {
           "id": "quick-vertical-hook",
           "pack": "launch-kinetic",
-          "version": "0.2.2",
+          "version": "0.2.3",
           "title": "Quick Vertical Hook",
           "summary": "One-prompt JSON-spec 9:16 reel: a kinetic hook line word by word, three beats, and a progress bar \u2014 all inside the 9:16 safe zone, Remotion atelier, deterministic.",
           "contract": "remotion",
@@ -316,7 +316,7 @@
         {
           "id": "saas-launch-reel",
           "pack": "launch-kinetic",
-          "version": "0.2.2",
+          "version": "0.2.3",
           "title": "SaaS Launch Reel",
           "summary": "Three-act SaaS launch reel with kinetic typography: product name letters spring in, three feature cards slide up, tagline and CTA land \u2014 Remotion atelier, deterministic.",
           "contract": "remotion",
@@ -337,7 +337,7 @@
         {
           "id": "website-showcase",
           "pack": "launch-kinetic",
-          "version": "0.2.2",
+          "version": "0.2.3",
           "title": "Website Showcase",
           "summary": "Captured UI zoom with anchored callouts: a browser mock settles in, the camera zooms into the hero, and three callouts pop in sequence \u2014 offline GSAP, deterministic.",
           "contract": "hyperframes",
@@ -359,18 +359,18 @@
     },
     {
       "id": "scene-player",
-      "version": "0.3.0",
+      "version": "0.3.2",
       "title": "Scene Player",
       "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, emissive cyan grid or cyan body lines, plus a director layer (cuts, time remap, subject tracking, lens, object paths, contact/occlusion review checks).",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.3.0.zip",
-      "sha256": "3b8def96ece80173e137bc59a450f6113d43a1b064794bf12e2977865fcd690a",
-      "size_bytes": 253732,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.3.2.zip",
+      "sha256": "81fbf3ccd8c1a3df25f403d02fd861d5010e63deafaed07a61ecc49551ee73e4",
+      "size_bytes": 234405,
       "license": "MIT",
       "recipes": [
         {
           "id": "scene-player",
           "pack": "scene-player",
-          "version": "0.3.0",
+          "version": "0.3.2",
           "title": "Scene Player",
           "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, cyan grid floor or cyan body-lines look, plus a director layer (contact targets, subject tracking, object paths, occlusion checks, lens controls, time remapping, cut continuity, coupled motion baked once).",
           "contract": "canvas-frame",

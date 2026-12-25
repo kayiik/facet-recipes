@@ -84,14 +84,14 @@ export async function init(ctx, o) {
   }
 }
 
-function drawWalker(ctx, x, groundY, gait, scale) {
+function drawWalker(ctx, x, groundY, gait, scale, ink) {
   const s = scale;
   const legSwing = Math.sin(gait) * 0.9;
   const legSwing2 = Math.sin(gait + Math.PI) * 0.9;
   const bob = Math.abs(Math.sin(gait)) * 10 * s;
   const hipY = groundY - 150 * s - bob;
   const headY = hipY - 120 * s;
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = ink;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   // Ink bleed: a faint offset pass under the crisp pass.
@@ -102,7 +102,7 @@ function drawWalker(ctx, x, groundY, gait, scale) {
   ctx.lineWidth = 14 * s;
   strokeFigure(ctx, x, hipY, headY, legSwing, legSwing2, groundY, s);
   // Solid ink head so the figure reads as a person, not a signpost.
-  ctx.fillStyle = INK;
+  ctx.fillStyle = ink;
   ctx.beginPath();
   ctx.arc(x, headY - 34 * s, 30 * s, 0, Math.PI * 2);
   ctx.fill();
@@ -189,9 +189,13 @@ function drawContentProps(ctx, o, style = {}) {
     ctx.textAlign = "left";
   }
   if (props.footer) {
+    const x = Math.round(width * 0.06);
+    const y = height - Math.round(36 * S);
     ctx.font = `400 ${Math.round(26 * S)}px sans-serif`;
+    ctx.fillStyle = panel;
+    ctx.fillRect(x - 12 * S, y - 27 * S, ctx.measureText(props.footer).width + 24 * S, 36 * S);
     ctx.fillStyle = ink;
-    ctx.fillText(props.footer, Math.round(width * 0.06), height - Math.round(36 * S));
+    ctx.fillText(props.footer, x, y);
   }
   ctx.restore();
 }
@@ -201,6 +205,8 @@ export function renderFrame(ctx, o) {
   const p = clamp01(t / duration);
   const speed = typeof props.speed === "number" ? props.speed : 1;
   const sky = skyAt(p, props);
+  const night = sky.night > 0.5;
+  const ink = night ? PAPER : INK;
   const groundY = height * 0.82;
   // Scale factor vs the 1920x1080 design size, so the figure keeps its
   // proportions when the runner overrides width/height.
@@ -245,7 +251,7 @@ export function renderFrame(ctx, o) {
   ctx.globalAlpha = 1;
 
   // Distant hills (ink wash).
-  ctx.fillStyle = sky.night > 0.5 ? "#2e3554" : "#cdbd97";
+  ctx.fillStyle = night ? "#2e3554" : "#cdbd97";
   ctx.beginPath();
   ctx.moveTo(0, groundY);
   for (let x = 0; x <= width; x += 96) {
@@ -256,7 +262,7 @@ export function renderFrame(ctx, o) {
   ctx.fill();
 
   // Ground line.
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = ink;
   ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.moveTo(0, groundY);
@@ -268,7 +274,7 @@ export function renderFrame(ctx, o) {
   // Walker: crosses left to right, gait tied to travel speed.
   const travel = lerp(-140, width + 140, p);
   const gait = t * 2.4 * Math.PI * speed * 0.55;
-  drawWalker(ctx, travel, groundY, gait, 1.15 * S);
+  drawWalker(ctx, travel, groundY, gait, 1.15 * S, ink);
 
   // A few drifting ink leaves, base positions seeded once in init so they
   // drift smoothly with t instead of teleporting every frame.
@@ -282,6 +288,6 @@ export function renderFrame(ctx, o) {
     ctx.ellipse(lx, ly, 10 * S, 4 * S, Math.sin(t * 2 + i), 0, Math.PI * 2);
     ctx.fill();
   }
-  drawContentProps(ctx, o, { ink: "#23201c" });
   ctx.globalAlpha = 1;
+  drawContentProps(ctx, o);
 }
