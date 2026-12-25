@@ -359,18 +359,18 @@
     },
     {
       "id": "scene-player",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "title": "Scene Player",
       "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, emissive cyan grid or cyan body lines, plus a director layer (cuts, time remap, subject tracking, lens, object paths, contact/occlusion review checks).",
-      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.3.1.zip",
-      "sha256": "3261bc84723654fe8c62e79c685ebb5bcf659bd655761c57398474b1b1f5640d",
-      "size_bytes": 234445,
+      "archive_url": "https://raw.githubusercontent.com/kayiik/facet-recipes/main/dist/scene-player-0.3.2.zip",
+      "sha256": "81fbf3ccd8c1a3df25f403d02fd861d5010e63deafaed07a61ecc49551ee73e4",
+      "size_bytes": 234405,
       "license": "MIT",
       "recipes": [
         {
           "id": "scene-player",
           "pack": "scene-player",
-          "version": "0.3.1",
+          "version": "0.3.2",
           "title": "Scene Player",
           "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, cyan grid floor or cyan body-lines look, plus a director layer (contact targets, subject tracking, object paths, occlusion checks, lens controls, time remapping, cut continuity, coupled motion baked once).",
           "contract": "canvas-frame",

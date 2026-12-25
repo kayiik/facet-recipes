@@ -3,5 +3,5 @@
   "license": "MIT",
   "summary": "Offline GLB scene player: matched Three.js r180 + GLTFLoader, declared-clip absolute-time animation, optional preserved scene scale, camera tracks, seeded rendering, neutral lighting, emissive cyan grid or cyan body lines, plus a director layer (cuts, time remap, subject tracking, lens, object paths, contact/occlusion review checks).",
   "title": "Scene Player",
-  "version": "0.3.1"
+  "version": "0.3.2"
 }
