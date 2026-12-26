@@ -1,7 +1,7 @@
 # Facet recipe examples
 
-Start in an OpenCode v2 project with [Facet connected](https://github.com/kayiik/facet/blob/main/docs/opencode.md).
-Paste a prompt below. OpenCode can find and install the pack, inspect the
+Start a project session with [Facet available to your agent](https://github.com/kayiik/facet/blob/main/docs/installation.md).
+Paste a prompt below. Your agent can find and install the pack, inspect the
 recipe's inputs and render into your project. You can reuse an installed pack
 from a fresh session in a different folder.
 

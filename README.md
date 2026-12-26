@@ -6,7 +6,7 @@ compositions, their assets and dependencies, their parameter contracts,
 and the registry. Facet handles installing and running them.
 
 **Start here:** [Prompts for every recipe](docs/recipe-examples.md) ·
-[Set up Facet in OpenCode v2](https://github.com/kayiik/facet/blob/main/docs/opencode.md)
+[Set up Facet for your agent](https://github.com/kayiik/facet/blob/main/docs/installation.md)
 
 ```sh
 facet recipes search "quick vertical hook"
